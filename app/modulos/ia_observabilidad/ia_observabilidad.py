@@ -23,11 +23,8 @@ from app.servicios.bases.connection_manager import conectar_netezza
 # CONFIGURACION
 # ============================================================
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | IA_OBSERVABILIDAD | %(levelname)s | %(message)s"
-)
-
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
@@ -1410,5 +1407,5 @@ if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=5000,
-        debug=True
+        debug=False
     )

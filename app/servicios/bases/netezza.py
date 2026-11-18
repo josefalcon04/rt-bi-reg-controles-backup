@@ -1,4 +1,8 @@
 import nzpy
+import logging
+# Desactivar trazas internas del driver Netezza
+logging.getLogger("nzpy").setLevel(logging.WARNING)
+logging.getLogger("nzpy.Connection").setLevel(logging.WARNING)
 
 # Conexión a la base de datos
 def conectar_netezza():
