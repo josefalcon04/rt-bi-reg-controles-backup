@@ -21,7 +21,12 @@
     .form-header {
         margin-bottom: 20px;
         border-bottom: 1px solid #dee2e6;
-        padding-bottom: 10px;
+        padding-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
     }
 
     .form-header h2 {
@@ -34,6 +39,13 @@
         color: #666;
         font-size: 13px;
         margin: 5px 0 0;
+    }
+
+    .excel-toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
     }
 
     .grid {
@@ -66,13 +78,77 @@
         color: #444;
     }
 
-    .field input, .field select {
+    .field input, .field select, .field textarea {
         padding: 8px;
         font-size: 12px;
         border: 1px solid #ced4da;
         border-radius: 4px;
         width: 100%;
         background-color: #fff;
+        box-sizing: border-box;
+    }
+
+    .field input.campo-obligatorio-activo,
+    .field select.campo-obligatorio-activo {
+        border-color: #0d6efd;
+        background-color: #f8fbff;
+    }
+
+    .field input.campo-error,
+    .field select.campo-error {
+        border-color: #dc3545;
+        background-color: #fff5f5;
+    }
+
+    .field textarea {
+        min-height: 68px;
+        resize: vertical;
+    }
+
+    /* --- ESTILO PARA CARGAR PROCESOS Y DESPLIEGUE DE DATOS DESDE EXCEL EN CLIENTE --- */
+    .proceso-label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-load-procesos {
+        background-color: #f1f3f5;
+        color: #333;
+        border: 1px solid #ced4da;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .btn-load-procesos:hover {
+        background-color: #e2e6ea;
+    }
+
+    .btn-load-despliegue {
+        background-color: #e7f1ff;
+        color: #084298;
+        border: 1px solid #b6d4fe;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .btn-load-despliegue:hover {
+        background-color: #cfe2ff;
+    }
+
+    .proceso-status {
+        font-size: 11px;
+        color: #6c757d;
     }
 
     .actions {
@@ -109,152 +185,242 @@
     }
 </style>
 
+{% macro fecha_a_dt_local(val) -%}
+    {%- set s = (val or '') | string | trim -%}
+    {%- if not s -%}
+        {{ '' }}
+    {%- elif 'T' in s -%}
+        {%- set partes = s.split('T') -%}
+        {%- set f = partes[0] -%}
+        {%- set hm = (partes[1][:5]) if (partes|length > 1 and partes[1]) else '00:00' -%}
+        {%- if '-' in f and f|length >= 10 and f[4] == '-' and f[7] == '-' -%}
+            {{ f[:10] }}T{{ hm }}
+        {%- elif '/' in f -%}
+            {%- set p = f.split('/') -%}
+            {%- if p|length == 3 and p[2]|length == 4 -%}
+                {{ p[2] }}-{{ '%02d'|format(p[1]|int) }}-{{ '%02d'|format(p[0]|int) }}T{{ hm }}
+            {%- endif -%}
+        {%- endif -%}
+    {%- elif ' ' in s -%}
+        {%- set partes = s.split(' ') -%}
+        {%- set f = partes[0] -%}
+        {%- set hm = (partes[1][:5]) if (partes|length > 1 and partes[1]) else '00:00' -%}
+        {%- if '-' in f and f|length >= 10 and f[4] == '-' and f[7] == '-' -%}
+            {{ f[:10] }}T{{ hm }}
+        {%- elif '/' in f -%}
+            {%- set p = f.split('/') -%}
+            {%- if p|length == 3 and p[2]|length == 4 -%}
+                {{ p[2] }}-{{ '%02d'|format(p[1]|int) }}-{{ '%02d'|format(p[0]|int) }}T{{ hm }}
+            {%- endif -%}
+        {%- endif -%}
+    {%- else -%}
+        {%- if '-' in s and s|length >= 10 and s[4] == '-' and s[7] == '-' -%}
+            {{ s[:10] }}T00:00
+        {%- elif '/' in s -%}
+            {%- set p = s.split('/') -%}
+            {%- if p|length == 3 and p[2]|length == 4 -%}
+                {{ p[2] }}-{{ '%02d'|format(p[1]|int) }}-{{ '%02d'|format(p[0]|int) }}T00:00
+            {%- endif -%}
+        {%- endif -%}
+    {%- endif -%}
+{%- endmacro %}
+
 <div class="page">
 
     <div class="form-container">
 
         <div class="form-header">
-            <h2>{{ '✏️ Editar Pase - Regulatorio' if pase else '🚀 Nuevo Pase - Regulatorio' }}</h2>
-            <p>Complete la información del pase</p>
+            <div>
+                <h2>{{ '✏️ Editar Pase - Regulatorio' if pase else '🚀 Nuevo Pase - Regulatorio' }}</h2>
+                <p>Complete la información del pase</p>
+            </div>
+
+            <!-- Solo 2 botones de carga de Excel: procesos_pap.xlsx y despliegue_datos_pases.xlsx -->
+            <div class="excel-toolbar">
+                <button type="button" id="btnToolbarProcesos" class="btn-load-procesos" onclick="document.getElementById('excelProcesosInput').click()">
+                    📂 Cargar procesos_pap.xlsx
+                </button>
+                <button type="button" id="btnToolbarDespliegue" class="btn-load-despliegue" onclick="document.getElementById('excelDespliegueInput').click()">
+                    📂 Cargar despliegue_datos_pases.xlsx
+                </button>
+            </div>
         </div>
 
-        <form id="pasesForm" class="form-card">
+        <input type="file" id="excelProcesosInput" accept=".xlsx,.xls" hidden onchange="window.cargarProcesosDesdeExcel(this)">
+        <input type="file" id="excelDespliegueInput" accept=".xlsx,.xls" hidden onchange="window.cargarDespliegueDesdeExcel(this)">
+
+        <form id="pasesForm" class="form-card" data-estado-tickets-inicial="{{ (pase.estado_tickets if pase else '') | lower | trim }}">
 
             <input type="hidden" name="index" value="{{ index }}">
             <input type="hidden" name="id" value="{{ pase.id if pase else '' }}">
 
             <div class="grid">
 
-                <!-- COLUMNA 1 -->
+                <!-- COLUMNA 1: FECHAS, PROCESO Y DESCRIPCIÓN -->
                 <div class="col">
 
                     <div class="field">
-                        <label>Fecha</label>
-                        <input type="date" name="fecha" value="{{ pase.fecha if pase else '' }}" required>
+                        <label for="inputFechaSolicitado">Fecha Solicitado</label>
+                        <input
+                            type="datetime-local"
+                            id="inputFechaSolicitado"
+                            name="fechasolicitado"
+                            value="{{ fecha_a_dt_local(pase.fechasolicitado if pase else '') | trim }}"
+                            required
+                        >
                     </div>
 
                     <div class="field">
-                        <label>Proceso</label>
-                        <select name="proceso" required>
-                            {% for dev in ['RTSRA-RENTESEG-REGISTRO DE ABONADOS',
-                                                        'RTSVN-RENTESEG-VINCULACIONES', 
-                                                        'RTSEXL-RENTESEG-LISTA DE EXCEPCION', 
-                                                        'RTSCLN-RENTESEG-CLONADOS',
-                                                        'RTSCDR-RENTESEG-GESTION DE CDR',                                    
-                                                        'TRAFICO',
-                                                        'SONDIF-SONDAS FIJAS',
-                                                        'SONDIM-SONDAS MÓVILES',
-                                                        'DEVOLM-DEVOLUCIONES MÓVILES',
-                                                        'ANTARQSEGSCOR-ANTARQUI',
-                                                        'ANTARQGENLEY-GENERALES DE LEY',
-                                                        'USPROH-REPORTE UPS',
-                                                        'SGMPLAREPPLAN-SEGMENTACION DE PLANES',
-                                                        'LLAMALISN-LLAMALI',
-                                                        'GDCDATCNSDATO-GRAFICA DE CONSUMO DE DATOS POR RECIBO',
-                                                        'CTRTRFCUR-CONTROL DE TRAFICO CURSADO MOVIL Y FIJA',
-                                                        'ABOSMS-EXTRACCION MOVIL ABONADOS SMS',
-                                                        'GSMTUPRUR-TUPS GSM RURAL',
-                                                        'IDNIMSI-IDENTIFICACION DE IMSI',
-                                                        'FWKLOG-FRAMEWORK DE LOGS',
-                                                        'ALERTAAGRALT-MONITOREO DE NUEVAS ALTAS',
-                                                        'RTSTRI-F1 CDR',
-                                                        'RTSTRIRAF1-F2 SISTEMA COMERCIAL REGISTRO DE ABONADOS',                                                   
-                                                        'PSWUNQ-REPORTE CONTRASEÑA UNICA TRIMESTRAL',
-                                                        'AGRTRFDATOSM-AGREGADO DE TRAFICO DE DATOS MENSUAL',
-                                                        'REPSAR-REPORTE SAR',
-                                                        'OPELDI-REPORTES DE OPERADORES DE LARGA DISTANCIA INTERNACIONAL (PREPAGO-POSTAPGO)',
-                                                        'ADQTDP-ADQUISICIÓN DE EQUIPOS EN TDP',
-                                                        'ALTDEP-CONTRATOS CORTOS|ALTAS POR DEPARTAMENTOS',
-                                                        'NIFI-PROCESOS NIFI',
-                                                        'INPUT-SRVINPLTTAC-PLANTA TAC',
-                                                        'INPUT-CARGA DE FUENTES ALDM',
-                                                        'INPUT-INPSIVADAC-SIVADAC ORACLE',
-                                                        'INPUT-ALDMLISTAQA-LISTAQA',
-                                                        'INPUT-SRVINLGTIMER-LOG TIMER',
-                                                        'INPUT-VISORWHLIST-WHITELIST',
-                                                        'INPUT-VISORDETLOG-DETALLE DE BLACKLISTLOG',
-                                                        'INPUT-VISORLIBBLQ-DETALLE LIBERACIÓN-BLOQUEO DE IMEI',
-                                                        'INPUT-SRVINCATCEL-CATALOGO DE CELDAS',
-                                                        'INPUT-SRVINTKPORT-TOKEN PORTABILIDAD',
-                                                        'TISACTRLS-CONTROLES PLANTA TISA',
-                                                        ] %}
-                            <option value="{{ dev }}" {% if pase and pase.proceso == dev %}selected{% endif %}>{{ dev }}</option>
-                            {% endfor %}
+                        <label for="inputFechaEjecucion">Fecha Ejecución</label>
+                        <input
+                            type="datetime-local"
+                            id="inputFechaEjecucion"
+                            name="fechaejecucion"
+                            value="{{ fecha_a_dt_local(pase.fechaejecucion if pase else '') | trim }}"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <div class="proceso-label-row">
+                            <label for="selectProceso">Proceso</label>
+                        </div>
+                        <select id="selectProceso" name="proceso" data-selected="{{ pase.proceso if pase else '' }}" required>
+                            {% if pase and pase.proceso %}
+                            <option value="{{ pase.proceso }}" selected>{{ pase.proceso }}</option>
+                            {% else %}
+                            <option value="" disabled selected>-- Carga procesos_pap.xlsx --</option>
+                            {% endif %}
                         </select>
+                        <span id="procesoStatus" class="proceso-status">Pendiente cargar procesos_pap.xlsx</span>
                     </div>
 
                     <div class="field">
-                        <label>Nombre Proceso</label>
-                        <input type="text" name="name_proceso" value="{{ pase.name_proceso if pase else '' }}" required>
+                        <label>Descripción</label>
+                        <textarea name="descripcion" placeholder="Detalle del pase o cambio..." required>{{ pase.descripcion if pase else '' }}</textarea>
                     </div>
 
                     <div class="field">
-                        <label>CTI</label>
-                        <input type="text" name="cti" value="{{ pase.cti if pase else '' }}" required>
+                        <label for="selectEntorno">Entorno</label>
+                        {% set entorno_norm = ((pase.entorno if pase else '') | lower | replace('í', 'i') | trim) %}
+                        <select id="selectEntorno" name="entorno" required>
+                            <option value="" disabled {% if not entorno_norm %}selected{% endif %}>-- seleccione entorno --</option>
+                            <option value="ingenieria" {% if entorno_norm == 'ingenieria' %}selected{% endif %}>ingenieria</option>
+                            <option value="regulatorio" {% if entorno_norm == 'regulatorio' %}selected{% endif %}>regulatorio</option>
+                        </select>
                     </div>
 
                 </div>
 
-                <!-- COLUMNA 2 -->
+                <!-- COLUMNA 2: CLASIFICACIÓN, TICKETS Y LINK SHAREPOINT -->
                 <div class="col">
 
                     <div class="field">
-                        <label>Tinkuy</label>
-                        <input type="text" name="tinkuy" value="{{ pase.tinkuy if pase else '' }}" required>
+                        <label for="selectTipo">Tipo</label>
+                        <select id="selectTipo" name="tipo" required>
+                            {% set tipo_actual = ((pase.tipo if pase else '') | lower | trim) %}
+                            <option value="Regular" {% if tipo_actual != 'incidencia' %}selected{% endif %}>Regular</option>
+                            <option value="Incidencia" {% if tipo_actual == 'incidencia' %}selected{% endif %}>Incidencia</option>
+                        </select>
                     </div>
 
                     <div class="field">
-                        <label>Documentación</label>
-                        <input type="text" name="documentacion" value="{{ pase.documentacion if pase else '' }}">
+                        <label for="selectEstadoTickets">Estado Tickets</label>
+                        {% set est_tk_actual = ((pase.estado_tickets if pase else '') | lower | trim) %}
+                        <select id="selectEstadoTickets" name="estado_tickets">
+                            <option value="" {% if not est_tk_actual %}selected{% endif %}>-- Sin seleccionar --</option>
+                            <option value="Regularizado" {% if est_tk_actual == 'regularizado' %}selected{% endif %}>Regularizado</option>
+                            <option value="Incompleto" {% if est_tk_actual == 'incompleto' %}selected{% endif %}>Incompleto</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label id="labelCTI" for="inputCTI">CTI</label>
+                        <input type="text" id="inputCTI" name="CTI" placeholder="Ej: CTI-14327" value="{{ pase.CTI if pase else '' }}">
+                    </div>
+
+                    <div class="field">
+                        <label id="labelTICERT" for="inputTICERT">TICERT</label>
+                        <input type="text" id="inputTICERT" name="TICERT" placeholder="Ej: TICERT-108896" value="{{ pase.TICERT if pase else '' }}">
+                    </div>
+
+                    <div class="field">
+                        <label id="labelREQI" for="inputREQI">REQI</label>
+                        <input type="text" id="inputREQI" name="REQI" placeholder="Ej: REQI-880" value="{{ pase.REQI if pase else '' }}">
+                    </div>
+
+                    <div class="field">
+                        <label id="labelINCIDENCIA" for="inputINCIDENCIA">INCIDENCIA</label>
+                        <input type="text" id="inputINCIDENCIA" name="INCIDENCIA" placeholder="Ej: INC-334560" value="{{ pase.INCIDENCIA if pase else '' }}">
+                    </div>
+
+                    <div class="field">
+                        <label id="labelPROI" for="inputPROI">PROI</label>
+                        <input type="text" id="inputPROI" name="PROI" placeholder="Ej: PROI-123" value="{{ pase.PROI if pase else '' }}">
                     </div>
 
                     <div class="field">
                         <label>Link SharePoint</label>
-                        <input type="url" name="link_sharepoint" value="{{ pase.link_sharepoint if pase else '' }}">
-                    </div>
-                    <div class="field">
-                        <label>ID Interno</label>
-                        <input type="text" name="idinterno" value="{{ pase.idinterno if pase else '' }}">
-                    </div>
-
-                    <div class="field">
-                        <label>Tipo</label>
-                        <select name="tipo" required>
-                            {% for dev in ['DEFAULT','REGULAR','OPTIMIZADO','INCIDENCIA'] %}
-                            <option value="{{ dev }}" {% if pase and pase.tipo == dev %}selected{% endif %}>{{ dev }}</option>
-                            {% endfor %}
-                        </select>
+                        <input type="url" name="link_sharepoint" placeholder="https://..." value="{{ pase.link_sharepoint or (pase.documentacion if pase else '') }}">
                     </div>
 
                 </div>
 
-                <!-- COLUMNA 3 -->
+                <!-- COLUMNA 3: ESTADO, RESPONSABLES Y VERIFICACIÓN -->
                 <div class="col">
 
                     <div class="field">
-                        <label>Desarrollador BI</label>
-                        <select name="desarrolladorbi" required>
-                            {% for dev in ['DEFAULT','OSCAR CAPARO', 'EDWIN GARCÍA', 'HIMBHER LAZO', 'CHARLES MIRANDA', 'RICHARD CORREA','KARLA MEJIA', 'JOSE FALCON'] %}
-                            <option value="{{ dev }}" {% if pase and pase.desarrolladorbi == dev %}selected{% endif %}>{{ dev }}</option>
-                            {% endfor %}
+                        <label for="selectEstado">Estado</label>
+                        {% set estado_actual = ((pase.estado if pase else '') | lower | trim) %}
+                        <select id="selectEstado" name="estado" required>
+                            <option value="Pendiente" {% if estado_actual != 'ejecutado' %}selected{% endif %}>Pendiente</option>
+                            <option value="Ejecutado" {% if estado_actual == 'ejecutado' %}selected{% endif %}>Ejecutado</option>
                         </select>
                     </div>
 
                     <div class="field">
-                        <label>Líder Integratel</label>
-                        <select name="liderintegratel" required>
-                            {% for dev in ['DEFAULT','PEDRO MORENO','BACILIO GONZALES', 'JOSE FALCON', 'KARLA MEJIA'] %}
-                            <option value="{{ dev }}" {% if pase and pase.liderintegratel == dev %}selected{% endif %}>{{ dev }}</option>
-                            {% endfor %}
+                        <div class="proceso-label-row">
+                            <label for="selectDesarrolladorBI">Desarrollador BI</label>
+                        </div>
+                        <select id="selectDesarrolladorBI" name="desarrolladorbi" data-selected="{{ pase.desarrolladorbi if pase else '' }}" required>
+                            {% if pase and pase.desarrolladorbi %}
+                            <option value="{{ pase.desarrolladorbi }}" selected>{{ pase.desarrolladorbi }}</option>
+                            {% else %}
+                            <option value="" disabled selected>-- Carga despliegue_datos_pases.xlsx --</option>
+                            {% endif %}
                         </select>
+                        <span id="desarrolladorStatus" class="proceso-status">Pestaña solicitadores_bi → 1ra columna</span>
                     </div>
 
                     <div class="field">
-                        <label>Responsable PAP</label>
-                        <select name="responsablepap" required>
-                            {% for dev in ['DEFAULT','PEDRO MORENO','ANTHONY VILLACORTA'] %}
-                            <option value="{{ dev }}" {% if pase and pase.responsablepap == dev %}selected{% endif %}>{{ dev }}</option>
-                            {% endfor %}
+                        <label for="selectLiderIntegratel">Líder Integratel</label>
+                        <select id="selectLiderIntegratel" name="liderintegratel" data-selected="{{ pase.liderintegratel if pase else '' }}" required>
+                            {% if pase and pase.liderintegratel %}
+                            <option value="{{ pase.liderintegratel }}" selected>{{ pase.liderintegratel }}</option>
+                            {% else %}
+                            <option value="" disabled selected>-- Carga despliegue_datos_pases.xlsx --</option>
+                            {% endif %}
+                        </select>
+                        <span id="liderStatus" class="proceso-status">Pestaña lider_itg → 1ra columna</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="selectResponsablePAP">Responsable PAP</label>
+                        <select id="selectResponsablePAP" name="responsablepap" data-selected="{{ pase.responsablepap if pase else '' }}" required>
+                            {% if pase and pase.responsablepap %}
+                            <option value="{{ pase.responsablepap }}" selected>{{ pase.responsablepap }}</option>
+                            {% else %}
+                            <option value="" disabled selected>-- Carga despliegue_datos_pases.xlsx --</option>
+                            {% endif %}
+                        </select>
+                        <span id="responsableStatus" class="proceso-status">Pestaña responsable_pap → 1ra columna</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="selectVerificado">Verificado</label>
+                        {% set est_verif = pase.verificado if (pase and pase.verificado) else 'Pendiente por verificar' %}
+                        <select id="selectVerificado" name="verificado" required>
+                            <option value="Pendiente por verificar" {% if est_verif != 'Verificado' %}selected{% endif %}>Pendiente por verificar</option>
+                            <option value="Verificado" {% if est_verif == 'Verificado' %}selected{% endif %}>Verificado</option>
                         </select>
                     </div>
 
@@ -278,67 +444,513 @@
 
 </div>
 
+<!-- Librería SheetJS para leer el Excel directamente en el navegador sin enviarlo al backend -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
 <script>
-// const form = document.getElementById("pasesForm");
+const STORAGE_PROCESOS_PAP_KEY = "procesos_pap_excel_cache_v1";
+const STORAGE_DESPLIEGUE_PASES_KEY = "despliegue_datos_pases_excel_cache_v3";
 
-// form.addEventListener("submit", async (e) => {
-//     e.preventDefault();
+function compararTextoAsc(a, b) {
+    const sa = String(a || "").trim();
+    const sb = String(b || "").trim();
+    const cmp = sa.localeCompare(sb, "es", { sensitivity: "base" });
+    if (cmp !== 0) return cmp;
+    return sa.toLowerCase() < sb.toLowerCase() ? -1 : (sa.toLowerCase() > sb.toLowerCase() ? 1 : 0);
+}
 
-//     try {
+function asegurarLibreriaXLSX(callback) {
+    if (typeof window.XLSX !== "undefined") {
+        callback();
+        return;
+    }
 
-//         const res = await fetch("/pases/guardar", {
-//             method: "POST",
-//             body: new FormData(form)
-//         });
+    const existingScript = document.querySelector('script[data-sheetjs-loader="1"]');
+    if (existingScript) {
+        existingScript.addEventListener("load", callback, { once: true });
+        return;
+    }
 
-//         const data = await res.json();
+    const script = document.createElement("script");
+    script.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+    script.async = true;
+    script.setAttribute("data-sheetjs-loader", "1");
+    script.onload = callback;
+    script.onerror = function() {
+        alert("No se pudo cargar la librería de lectura de Excel en el navegador.");
+    };
+    document.head.appendChild(script);
+}
 
-//         // console.log(data);
+function poblarComboProcesos(listaProcesos, fuenteTexto) {
+    const select = document.getElementById("selectProceso");
+    const status = document.getElementById("procesoStatus");
+    if (!select) return;
 
-//         if (data.ok) {
-//             paginaActual = null;
-//             setTimeout(() => {
-//                 cargarContenido('/pases', true);
-//             }, 50);
-//         } else {
-//             alert(data.message || "Error al guardar");
-//         }
+    const valorActual = (select.value || select.getAttribute("data-selected") || "").trim();
+    const limpios = Array.from(
+        new Set(
+            (listaProcesos || [])
+                .map(p => String(p || "").replace(/\s+/g, " ").trim())
+                .filter(p => p.length > 0)
+        )
+    ).sort(compararTextoAsc);
 
-//     } catch (err) {
+    if (!limpios.length) return;
 
-//         console.error(err);
-//         alert("Error al guardar");
+    // Si se está editando un registro con un proceso que no está en la lista cargada, lo preservamos
+    const extras = (valorActual && !limpios.includes(valorActual)) ? [valorActual] : [];
+    const opcionesFinales = [...extras, ...limpios];
 
-//     }
-// });
-// function guardarPase() {
+    while (select.firstChild) {
+        select.removeChild(select.firstChild);
+    }
 
-//     const form = document.getElementById("pasesForm");
+    opcionesFinales.forEach(proc => {
+        const opt = document.createElement("option");
+        opt.value = proc;
+        opt.textContent = proc;
+        if (proc === valorActual) {
+            opt.selected = true;
+        }
+        select.appendChild(opt);
+    });
 
-//     fetch("/pases/guardar", {
-//         method: "POST",
-//         body: new FormData(form)
-//     })
-//     .then(r => r.json())
-//     .then(data => {
+    if (!valorActual && select.options.length > 0) {
+        select.selectedIndex = 0;
+    }
 
-//         if (data.ok) {
+    if (status) {
+        const primero = limpios[0];
+        const ultimo = limpios[limpios.length - 1];
+        status.textContent = `${fuenteTexto} (${limpios.length} procesos A-Z: "${primero}" → "${ultimo}")`;
+    }
+}
 
-//             paginaActual = null;
-//             cargarContenido('/pases', true);
+function procesarArchivoProcesos(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = window.XLSX.read(data, { type: "array" });
 
-//         } else {
-//             alert(data.message || "Error al guardar");
-//         }
+            // Prioriza la hoja "Procesos" si existe; de lo contrario toma la primera hoja
+            const sheetName = workbook.SheetNames.includes("Procesos")
+                ? "Procesos"
+                : workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[sheetName];
+            const rows = window.XLSX.utils.sheet_to_json(worksheet, { defval: "" });
 
-//     })
-//     .catch(err => {
-//         console.error(err);
-//         alert("Error al guardar");
-//     });
-// }
+            if (!rows.length) {
+                alert("El archivo Excel no contiene registros.");
+                return;
+            }
+
+            // Busca la columna de procesos ("Nombre" en procesos_pap.xlsx, o variantes como "Proceso")
+            const cols = Object.keys(rows[0]);
+            const colProceso = cols.find(c => ["nombre", "proceso", "procesos"].includes(c.trim().toLowerCase())) || cols[0];
+            const colActivo = cols.find(c => c.trim().toLowerCase() === "activo");
+
+            const procesosExtraidos = Array.from(
+                new Set(
+                    rows
+                        .filter(r => {
+                            if (!colActivo) return true;
+                            const valActivo = String(r[colActivo] || "").trim().toLowerCase();
+                            return valActivo === "" || valActivo === "sí" || valActivo === "si" || valActivo === "true" || valActivo === "1";
+                        })
+                        .map(r => String(r[colProceso] || "").replace(/\s+/g, " ").trim())
+                        .filter(Boolean)
+                )
+            ).sort(compararTextoAsc);
+
+            if (!procesosExtraidos.length) {
+                alert("No se encontraron valores en la columna de procesos.");
+                return;
+            }
+
+            poblarComboProcesos(procesosExtraidos, `Cargado desde ${file.name}`);
+
+            try {
+                localStorage.setItem(STORAGE_PROCESOS_PAP_KEY, JSON.stringify({
+                    fileName: file.name,
+                    procesos: procesosExtraidos
+                }));
+            } catch (storageErr) {
+                console.warn("No se pudo guardar en localStorage:", storageErr);
+            }
+        } catch (err) {
+            console.error("Error leyendo Excel en navegador:", err);
+            alert("Error al leer el archivo Excel.");
+        }
+    };
+
+    reader.readAsArrayBuffer(file);
+}
+
+window.cargarProcesosDesdeExcel = function(inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
+
+    asegurarLibreriaXLSX(function() {
+        procesarArchivoProcesos(file);
+        inputEl.value = "";
+    });
+};
+
+function poblarComboDesdePestana(selectId, statusId, listaValores, fuenteTexto) {
+    const select = document.getElementById(selectId);
+    const status = document.getElementById(statusId);
+    if (!select) return;
+
+    const valorActual = (select.value || select.getAttribute("data-selected") || "").trim();
+    const limpios = Array.from(
+        new Set(
+            (listaValores || [])
+                .map(n => String(n || "").replace(/\s+/g, " ").trim())
+                .filter(n => n.length > 0)
+        )
+    ).sort(compararTextoAsc);
+
+    if (!limpios.length) return;
+
+    const extras = (valorActual && !limpios.some(x => x.toLowerCase() === valorActual.toLowerCase()))
+        ? [valorActual]
+        : [];
+    const opcionesFinales = [...extras, ...limpios];
+
+    while (select.firstChild) {
+        select.removeChild(select.firstChild);
+    }
+
+    opcionesFinales.forEach(nom => {
+        const opt = document.createElement("option");
+        opt.value = nom;
+        opt.textContent = nom;
+        if (valorActual && nom.toLowerCase() === valorActual.toLowerCase()) {
+            opt.selected = true;
+        }
+        select.appendChild(opt);
+    });
+
+    if (!valorActual && select.options.length > 0) {
+        select.selectedIndex = 0;
+    }
+
+    if (status) {
+        status.textContent = `${fuenteTexto} (${limpios.length} items)`;
+    }
+}
+
+function extraerPrimeraColumnaDeHoja(workbook, nombrePestanaDeseada) {
+    if (!workbook || !Array.isArray(workbook.SheetNames)) return [];
+
+    const hojaEncontrada = workbook.SheetNames.find(
+        s => String(s || "").trim().toLowerCase() === String(nombrePestanaDeseada || "").trim().toLowerCase()
+    );
+    if (!hojaEncontrada) return [];
+
+    const worksheet = workbook.Sheets[hojaEncontrada];
+    const rows = window.XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+    if (!rows.length) return [];
+
+    // Tomar únicamente la primera columna de la pestaña
+    const cols = Object.keys(rows[0]);
+    const primeraCol = cols[0];
+    if (!primeraCol) return [];
+
+    return Array.from(
+        new Set(
+            rows
+                .map(r => String(r[primeraCol] || "").replace(/\s+/g, " ").trim())
+                .filter(Boolean)
+        )
+    ).sort(compararTextoAsc);
+}
+
+function aplicarDatosDespliegue(datosDespliegue, fileName) {
+    const origen = fileName || "despliegue_datos_pases.xlsx";
+
+    if (datosDespliegue.solicitadores_bi && datosDespliegue.solicitadores_bi.length) {
+        poblarComboDesdePestana(
+            "selectDesarrolladorBI",
+            "desarrolladorStatus",
+            datosDespliegue.solicitadores_bi,
+            `solicitadores_bi (${origen})`
+        );
+    }
+
+    if (datosDespliegue.lider_itg && datosDespliegue.lider_itg.length) {
+        poblarComboDesdePestana(
+            "selectLiderIntegratel",
+            "liderStatus",
+            datosDespliegue.lider_itg,
+            `lider_itg (${origen})`
+        );
+    }
+
+    if (datosDespliegue.responsable_pap && datosDespliegue.responsable_pap.length) {
+        poblarComboDesdePestana(
+            "selectResponsablePAP",
+            "responsableStatus",
+            datosDespliegue.responsable_pap,
+            `responsable_pap (${origen})`
+        );
+    }
+}
+
+function procesarArchivoDespliegue(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = window.XLSX.read(data, { type: "array" });
+
+            const solicitadoresBi = extraerPrimeraColumnaDeHoja(workbook, "solicitadores_bi");
+            const liderItg = extraerPrimeraColumnaDeHoja(workbook, "lider_itg");
+            const responsablePap = extraerPrimeraColumnaDeHoja(workbook, "responsable_pap");
+
+            if (!solicitadoresBi.length && !liderItg.length && !responsablePap.length) {
+                alert("No se encontraron datos en la primera columna de las pestañas solicitadores_bi, lider_itg o responsable_pap.");
+                return;
+            }
+
+            const payload = {
+                fileName: file.name,
+                solicitadores_bi: solicitadoresBi,
+                lider_itg: liderItg,
+                responsable_pap: responsablePap
+            };
+
+            aplicarDatosDespliegue(payload, file.name);
+
+            try {
+                localStorage.setItem(STORAGE_DESPLIEGUE_PASES_KEY, JSON.stringify(payload));
+            } catch (storageErr) {
+                console.warn("No se pudo guardar despliegue en localStorage:", storageErr);
+            }
+        } catch (err) {
+            console.error("Error leyendo despliegue_datos_pases.xlsx en navegador:", err);
+            alert("Error al leer despliegue_datos_pases.xlsx.");
+        }
+    };
+
+    reader.readAsArrayBuffer(file);
+}
+
+window.cargarDespliegueDesdeExcel = function(inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
+
+    asegurarLibreriaXLSX(function() {
+        procesarArchivoDespliegue(file);
+        inputEl.value = "";
+    });
+};
+
+// -------------------------
+// REGLAS DE TICKETS SEGÚN TIPO Y ESTADO TICKETS
+// -------------------------
+const CAMPOS_TICKETS = {
+    CTI: { inputId: "inputCTI", labelId: "labelCTI", baseLabel: "CTI" },
+    TICERT: { inputId: "inputTICERT", labelId: "labelTICERT", baseLabel: "TICERT" },
+    REQI: { inputId: "inputREQI", labelId: "labelREQI", baseLabel: "REQI" },
+    INCIDENCIA: { inputId: "inputINCIDENCIA", labelId: "labelINCIDENCIA", baseLabel: "INCIDENCIA" },
+    PROI: { inputId: "inputPROI", labelId: "labelPROI", baseLabel: "PROI" }
+};
+
+function obtenerReglasTickets() {
+    const form = document.getElementById("pasesForm");
+    const tipoVal = (document.getElementById("selectTipo")?.value || "").trim().toLowerCase();
+    const estadoTicketsVal = (document.getElementById("selectEstadoTickets")?.value || "").trim().toLowerCase();
+    const estadoTicketsInicial = (form?.getAttribute("data-estado-tickets-inicial") || "").trim().toLowerCase();
+    const pasaDeIncompletoARegularizado = (estadoTicketsInicial === "incompleto" && estadoTicketsVal === "regularizado");
+
+    // Si Estado Tickets es "Incompleto", ninguno de estos campos es obligatorio por el momento
+    if (estadoTicketsVal === "incompleto") {
+        return {
+            obligatorios: [],
+            opcionales: ["CTI", "TICERT", "REQI", "INCIDENCIA", "PROI"],
+            motivoIncompleto: true,
+            pasaDeIncompletoARegularizado: false
+        };
+    }
+
+    // Si Tipo es "Regular" y pasa de Incompleto a Regularizado (o está Regularizado), exige CTI y TICERT; REQI y PROI son opcionales
+    if (tipoVal === "regular" && (pasaDeIncompletoARegularizado || estadoTicketsVal === "regularizado")) {
+        return {
+            obligatorios: ["CTI", "TICERT"],
+            opcionales: ["REQI", "PROI", "INCIDENCIA"],
+            motivoIncompleto: false,
+            pasaDeIncompletoARegularizado: pasaDeIncompletoARegularizado
+        };
+    }
+
+    // Si Tipo es "Incidencia" y pasa de Incompleto a Regularizado (o está Regularizado), exige CTI, TICERT e INCIDENCIA
+    if (tipoVal === "incidencia" && (pasaDeIncompletoARegularizado || estadoTicketsVal === "regularizado")) {
+        return {
+            obligatorios: ["CTI", "TICERT", "INCIDENCIA"],
+            opcionales: ["REQI", "PROI"],
+            motivoIncompleto: false,
+            pasaDeIncompletoARegularizado: pasaDeIncompletoARegularizado
+        };
+    }
+
+    // Si Tipo es "Regular" y no selecciona ni Regularizado ni Incompleto en Estado Tickets
+    if (tipoVal === "regular" && estadoTicketsVal === "") {
+        return {
+            obligatorios: ["CTI", "TICERT", "REQI"],
+            opcionales: ["PROI", "INCIDENCIA"],
+            motivoIncompleto: false,
+            pasaDeIncompletoARegularizado: false
+        };
+    }
+
+    // Si Tipo es "Incidencia" y no selecciona ni Regularizado ni Incompleto en Estado Tickets
+    if (tipoVal === "incidencia" && estadoTicketsVal === "") {
+        return {
+            obligatorios: ["CTI", "TICERT", "INCIDENCIA"],
+            opcionales: ["REQI", "PROI"],
+            motivoIncompleto: false,
+            pasaDeIncompletoARegularizado: false
+        };
+    }
+
+    return {
+        obligatorios: [],
+        opcionales: ["CTI", "TICERT", "REQI", "INCIDENCIA", "PROI"],
+        motivoIncompleto: false,
+        pasaDeIncompletoARegularizado: false
+    };
+}
+
+function actualizarReglasTicketsUI() {
+    const reglas = obtenerReglasTickets();
+
+    Object.entries(CAMPOS_TICKETS).forEach(([clave, cfg]) => {
+        const input = document.getElementById(cfg.inputId);
+        const label = document.getElementById(cfg.labelId);
+        if (!input || !label) return;
+
+        const esObligatorio = reglas.obligatorios.includes(clave);
+        input.required = esObligatorio;
+        input.classList.remove("campo-obligatorio-activo", "campo-error");
+
+        if (esObligatorio) {
+            label.textContent = `${cfg.baseLabel} *`;
+            input.classList.add("campo-obligatorio-activo");
+        } else if (reglas.motivoIncompleto) {
+            label.textContent = `${cfg.baseLabel} (Opcional - Incompleto)`;
+        } else if ((clave === "PROI" || (clave === "REQI" && reglas.opcionales.includes("REQI"))) && reglas.opcionales.includes(clave)) {
+            label.textContent = `${cfg.baseLabel} (Opcional)`;
+        } else {
+            label.textContent = cfg.baseLabel;
+        }
+    });
+}
+
+function validarFormularioTickets() {
+    actualizarReglasTicketsUI();
+    const reglas = obtenerReglasTickets();
+    const faltantes = [];
+
+    reglas.obligatorios.forEach(clave => {
+        const cfg = CAMPOS_TICKETS[clave];
+        const input = document.getElementById(cfg.inputId);
+        if (input && !input.value.trim()) {
+            faltantes.push(cfg.baseLabel);
+            input.classList.add("campo-error");
+        }
+    });
+
+    if (faltantes.length > 0) {
+        const tipoTexto = document.getElementById("selectTipo")?.value || "";
+        if (reglas.pasaDeIncompletoARegularizado) {
+            alert(
+                `Al pasar un pase de Tipo "${tipoTexto}" de Estado Tickets "Incompleto" a "Regularizado", ` +
+                `debes completar obligatoriamente: ${faltantes.join(", ")}.`
+            );
+        } else {
+            alert(
+                `Para un pase de Tipo "${tipoTexto}" sin Estado Tickets (Regularizado/Incompleto), ` +
+                `debes completar obligatoriamente: ${faltantes.join(", ")}.`
+            );
+        }
+        const primerFaltante = document.getElementById(CAMPOS_TICKETS[reglas.obligatorios[0]].inputId);
+        if (primerFaltante) primerFaltante.focus();
+        return false;
+    }
+
+    return true;
+}
+
+function inicializarEventosReglasTickets() {
+    const selectTipo = document.getElementById("selectTipo");
+    const selectEstadoTickets = document.getElementById("selectEstadoTickets");
+
+    if (selectTipo && !selectTipo.dataset.reglasBound) {
+        selectTipo.addEventListener("change", actualizarReglasTicketsUI);
+        selectTipo.dataset.reglasBound = "1";
+    }
+    if (selectEstadoTickets && !selectEstadoTickets.dataset.reglasBound) {
+        selectEstadoTickets.addEventListener("change", actualizarReglasTicketsUI);
+        selectEstadoTickets.dataset.reglasBound = "1";
+    }
+
+    Object.values(CAMPOS_TICKETS).forEach(cfg => {
+        const input = document.getElementById(cfg.inputId);
+        if (input && !input.dataset.reglasBound) {
+            input.addEventListener("input", () => input.classList.remove("campo-error"));
+            input.dataset.reglasBound = "1";
+        }
+    });
+
+    actualizarReglasTicketsUI();
+}
+
+// Restaura procesos y datos de despliegue previamente cargados en este navegador si existen
+function restaurarCaches() {
+    try {
+        const rawProc = localStorage.getItem(STORAGE_PROCESOS_PAP_KEY);
+        if (rawProc) {
+            const parsedProc = JSON.parse(rawProc);
+            if (parsedProc && Array.isArray(parsedProc.procesos) && parsedProc.procesos.length) {
+                poblarComboProcesos([...parsedProc.procesos].sort(compararTextoAsc), `Desde ${parsedProc.fileName || "Excel"}`);
+            }
+        }
+    } catch (e) {
+        console.warn("No se pudo restaurar caché de procesos:", e);
+    }
+
+    try {
+        const rawDesp = localStorage.getItem(STORAGE_DESPLIEGUE_PASES_KEY);
+        if (rawDesp) {
+            const parsedDesp = JSON.parse(rawDesp);
+            if (parsedDesp) {
+                aplicarDatosDespliegue(parsedDesp, parsedDesp.fileName);
+            }
+        }
+    } catch (e) {
+        console.warn("No se pudo restaurar caché de despliegue_datos_pases:", e);
+    }
+
+    inicializarEventosReglasTickets();
+}
+
+restaurarCaches();
+document.addEventListener("DOMContentLoaded", restaurarCaches);
+setTimeout(restaurarCaches, 50);
+setTimeout(restaurarCaches, 250);
+
 window.guardarPase = function() {
     const form = document.getElementById("pasesForm");
+    if (!form.reportValidity()) {
+        return;
+    }
+    if (!validarFormularioTickets()) {
+        return;
+    }
+
     const formData = new FormData(form);
 
     fetch("/pases/guardar", {

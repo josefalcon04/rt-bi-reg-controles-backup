@@ -1,0 +1,1575 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<style>
+    .dashboard-page {
+        width: 100%;
+        padding: 10px 4px 24px;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .dashboard-title {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .dashboard-subtitle {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: #6c757d;
+    }
+
+    .btn-volver-pases {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 4px;
+        background-color: #495057;
+        color: #fff !important;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-volver-pases:hover {
+        opacity: 0.9;
+    }
+
+    /* --- BARRA DE FILTROS --- */
+    .filtros-card {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: flex-end;
+    }
+
+    .filtro-grupo {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 165px;
+    }
+
+    .filtro-grupo label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: #495057;
+    }
+
+    .filtro-control {
+        padding: 6px 10px;
+        font-size: 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        background: #fff;
+        color: #212529;
+    }
+
+    .btn-limpiar-filtros {
+        padding: 6px 13px;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+        background: #f8f9fa;
+        color: #333;
+        cursor: pointer;
+    }
+
+    .btn-limpiar-filtros:hover {
+        background: #e9ecef;
+    }
+
+    .chip-filtro-proceso {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 999px;
+        background-color: #dbeafe;
+        color: #1e40af;
+        border: 1px solid #93c5fd;
+        cursor: pointer;
+    }
+
+    .chip-filtro-proceso:hover {
+        background-color: #bfdbfe;
+    }
+
+    .chip-filtro-cti {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 999px;
+        background-color: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fcd34d;
+        cursor: pointer;
+    }
+
+    .chip-filtro-cti:hover {
+        background-color: #fde68a;
+    }
+
+    .chip-filtro-subkpi {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 999px;
+        background-color: #f1f5f9;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+        cursor: pointer;
+    }
+
+    .chip-filtro-subkpi:hover {
+        background-color: #e2e8f0;
+    }
+
+    /* --- KPI CARDS --- */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+        .kpi-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .kpi-card {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 18px 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+
+    .kpi-label {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: #6c757d;
+        margin-bottom: 8px;
+    }
+
+    .kpi-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #212529;
+        line-height: 1.1;
+    }
+
+    .kpi-meta {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #495057;
+    }
+
+    /* --- OPCIÓN 2: FAMILIAS AGRUPADAS CON ITEMS CLICABLES --- */
+    .familias-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 1050px) {
+        .familias-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .familia-card {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-top: 4px solid #64748b;
+        border-radius: 8px;
+        padding: 15px 18px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+
+    .familia-reg { border-top-color: #0d9488; }
+    .familia-inc { border-top-color: #d97706; }
+    .familia-obs { border-top-color: #64748b; }
+
+    .familia-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .familia-titulo {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #495057;
+        letter-spacing: 0.3px;
+    }
+
+    .familia-total {
+        font-size: 24px;
+        font-weight: 700;
+        color: #212529;
+        line-height: 1;
+    }
+
+    .familia-items {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .familia-item-btn {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 9px 11px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.14s ease;
+    }
+
+    .familia-item-btn:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+    }
+
+    .familia-item-btn.active-item {
+        background: #eef2ff;
+        border-color: #4f46e5;
+        outline: 1px solid #4f46e5;
+    }
+
+    .familia-item-name {
+        font-size: 11px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 4px;
+    }
+
+    .familia-item-sub {
+        font-size: 10px;
+        color: #64748b;
+        margin-bottom: 5px;
+    }
+
+    .familia-item-num {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.1;
+    }
+
+    .entorno-desglose {
+        display: flex;
+        gap: 22px;
+        align-items: baseline;
+        flex-wrap: wrap;
+        margin-top: 4px;
+    }
+
+    .entorno-item-num {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    .entorno-ing { color: #f59e0b; }
+    .entorno-reg { color: #10b981; }
+
+    /* --- PANELES DE DISTRIBUCIÓN --- */
+    .paneles-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 1050px) {
+        .paneles-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .panel-card {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        margin-bottom: 20px;
+    }
+
+    .panel-header-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .panel-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .leyenda-entorno {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 11px;
+        color: #495057;
+    }
+
+    .leyenda-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .leyenda-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        display: inline-block;
+    }
+
+    .dot-reg { background-color: #10b981; }
+    .dot-ing { background-color: #f59e0b; }
+    .dot-ejec { background-color: #2563eb; }
+    .dot-canc { background-color: #94a3b8; }
+
+    .bar-row {
+        margin-bottom: 14px;
+    }
+
+    .bar-row-clickable {
+        cursor: pointer;
+        padding: 6px 8px;
+        margin: 0 -8px 10px;
+        border-radius: 6px;
+        transition: background-color 0.15s ease;
+    }
+
+    .bar-row-clickable:hover {
+        background-color: #f8f9fa;
+    }
+
+    .bar-row-selected {
+        background-color: #eef2ff;
+        outline: 1px solid #c7d2fe;
+    }
+
+    .bar-row-selected-proc {
+        background-color: #eff6ff;
+        outline: 1px solid #93c5fd;
+    }
+
+    .bar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        margin-bottom: 5px;
+        color: #333;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .chips-entorno {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .chip-reg {
+        background-color: #d1fae5;
+        color: #065f46;
+        padding: 2px 7px;
+        border-radius: 999px;
+    }
+
+    .chip-ing {
+        background-color: #fef3c7;
+        color: #92400e;
+        padding: 2px 7px;
+        border-radius: 999px;
+    }
+
+    .chip-ejec {
+        background-color: #dbeafe;
+        color: #1e40af;
+        padding: 2px 7px;
+        border-radius: 999px;
+    }
+
+    .chip-canc {
+        background-color: #f1f5f9;
+        color: #475569;
+        padding: 2px 7px;
+        border-radius: 999px;
+    }
+
+    .bar-track {
+        width: 100%;
+        height: 14px;
+        background: #f1f3f5;
+        border-radius: 999px;
+        overflow: hidden;
+        display: flex;
+    }
+
+    .bar-seg-reg {
+        height: 100%;
+        background-color: #10b981;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        transition: width 0.2s ease;
+    }
+
+    .bar-seg-ing {
+        height: 100%;
+        background-color: #f59e0b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        transition: width 0.2s ease;
+    }
+
+    .bar-seg-ejec {
+        height: 100%;
+        background-color: #2563eb;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        transition: width 0.2s ease;
+    }
+
+    .bar-seg-canc {
+        height: 100%;
+        background-color: #94a3b8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        transition: width 0.2s ease;
+    }
+
+    .tabla-detalle {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+        font-size: 12px;
+    }
+
+    .tabla-detalle th,
+    .tabla-detalle td {
+        padding: 9px 10px;
+        border-bottom: 1px solid #e9ecef;
+        text-align: left;
+    }
+
+    .tabla-detalle th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #333;
+        white-space: nowrap;
+    }
+
+    .tabla-detalle th.num,
+    .tabla-detalle td.num {
+        text-align: right;
+    }
+
+    .fila-cti-clickable {
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+
+    .fila-cti-clickable:hover td {
+        background-color: #f8f9fa;
+    }
+
+    .fila-cti-selected td {
+        background-color: #fef3c7 !important;
+    }
+
+    /* --- SECCIÓN CTI REPETIDOS --- */
+    .badge-alerta {
+        background-color: #fee2e2;
+        color: #991b1b;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .badge-ok {
+        background-color: #d1fae5;
+        color: #065f46;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .pill-veces {
+        background-color: #fef3c7;
+        color: #92400e;
+        font-weight: 700;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        display: inline-block;
+    }
+
+    /* --- TABS DE DETALLE DE PASES --- */
+    .tabs-pases {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+    .btn-tab-pase {
+        padding: 5px 12px;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 999px;
+        border: 1px solid #ced4da;
+        background: #fff;
+        color: #495057;
+        cursor: pointer;
+    }
+
+    .btn-tab-pase.active {
+        background: #212529;
+        color: #fff;
+        border-color: #212529;
+    }
+
+    .estado-pill-pend {
+        background-color: #fff3cd;
+        color: #664d03;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .estado-pill-ok {
+        background-color: #d1e7dd;
+        color: #0f5132;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .estado-pill-canc {
+        background-color: #f1f5f9;
+        color: #475569;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .tabla-scroll-x {
+        width: 100%;
+        overflow-x: auto;
+    }
+</style>
+
+<div class="dashboard-page">
+
+    <div class="dashboard-header">
+        <div>
+            <h4 class="dashboard-title">📈 Dashboard de Pases - Regulatorio</h4>
+            <p class="dashboard-subtitle" id="subtituloPeriodo">Mostrando todos los registros cargados en /pases</p>
+        </div>
+        <a href="#" class="btn-volver-pases" onclick="window.irDashboard('/pases'); return false;">
+            ← Volver a Gestión de Pases
+        </a>
+    </div>
+
+    <!-- BARRA DE FILTROS: PERÍODO Y DESARROLLADOR BI -->
+    <div class="filtros-card">
+        <div class="filtro-grupo">
+            <label for="filtroCampoFecha">Campo de Fecha</label>
+            <select id="filtroCampoFecha" class="filtro-control" onchange="window.actualizarDashboard()">
+                <option value="fechasolicitado" selected>Fecha Solicitado</option>
+                <option value="fechaejecucion">Fecha Ejecución</option>
+            </select>
+        </div>
+
+        <div class="filtro-grupo">
+            <label for="filtroFechaDesde">Período Desde</label>
+            <input type="date" id="filtroFechaDesde" class="filtro-control" onchange="window.actualizarDashboard()">
+        </div>
+
+        <div class="filtro-grupo">
+            <label for="filtroFechaHasta">Período Hasta</label>
+            <input type="date" id="filtroFechaHasta" class="filtro-control" onchange="window.actualizarDashboard()">
+        </div>
+
+        <div class="filtro-grupo" style="min-width: 230px;">
+            <label for="filtroDesarrolladorDash">Desarrollador BI</label>
+            <select id="filtroDesarrolladorDash" class="filtro-control" onchange="window.actualizarDashboard()">
+                <option value="">-- Todos los desarrolladores --</option>
+                {% for dev in lista_desarrolladores %}
+                <option value="{{ dev }}">{{ dev }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <span id="chipProcesoActivo" class="chip-filtro-proceso" style="display:none;" onclick="window.seleccionarProcesoBarra('')" title="Clic para quitar filtro de proceso"></span>
+        <span id="chipCtiActivo" class="chip-filtro-cti" style="display:none;" onclick="window.seleccionarCtiRepetido('', '')" title="Clic para quitar filtro de CTI"></span>
+        <span id="chipSubkpiActivo" class="chip-filtro-subkpi" style="display:none;" onclick="window.filtrarPorSubkpi('')" title="Clic para quitar filtro de clasificación"></span>
+
+        <button type="button" class="btn-limpiar-filtros" onclick="window.limpiarFiltrosDashboard()">
+            🧹 Limpiar filtros
+        </button>
+    </div>
+
+    <!-- CARDS DE INDICADORES -->
+    <div class="kpi-grid">
+        <!-- Card 1: Total de registros -->
+        <div class="kpi-card">
+            <div class="kpi-label">Total de Registros</div>
+            <div class="kpi-value" id="kpiTotalRegistros">{{ total_registros }}</div>
+            <div class="kpi-meta" id="kpiMetaTotal">Pases en el filtro seleccionado</div>
+        </div>
+
+        <!-- Card 2: Ingeniería y Regulatorio -->
+        <div class="kpi-card">
+            <div class="kpi-label">Pases por Entorno</div>
+            <div class="entorno-desglose">
+                <div>
+                    <div class="entorno-item-num entorno-reg" id="kpiTotalRegulatorio">{{ total_regulatorio }}</div>
+                    <div class="kpi-meta" id="kpiPctRegulatorio">Regulatorio</div>
+                </div>
+                <div>
+                    <div class="entorno-item-num entorno-ing" id="kpiTotalIngenieria">{{ total_ingenieria }}</div>
+                    <div class="kpi-meta" id="kpiPctIngenieria">Ingeniería</div>
+                </div>
+            </div>
+            <div class="kpi-meta" id="kpiOtrosEntornos" style="display:none;"></div>
+        </div>
+
+        <!-- Card 3: Procesos distintos -->
+        <div class="kpi-card">
+            <div class="kpi-label">Procesos Distintos</div>
+            <div class="kpi-value" id="kpiTotalProcesos">{{ pases_por_proceso | length }}</div>
+            <div class="kpi-meta" id="kpiTotalPersonas">Desarrolladores BI activos: {{ lista_desarrolladores | length }}</div>
+        </div>
+    </div>
+
+    <!-- OPCIÓN 2: FAMILIAS AGRUPADAS (REGULARES / INCIDENCIAS / OBSERVACIONES) -->
+    <div class="familias-grid">
+        <!-- Familia 1: Regulares -->
+        <div class="familia-card familia-reg">
+            <div class="familia-top">
+                <span class="familia-titulo">Pases Regulares (Ejecutados)</span>
+                <span class="familia-total" id="totalFamiliaReg">0</span>
+            </div>
+            <div class="familia-items">
+                <button type="button" id="btnSubkpi_reg_normal" class="familia-item-btn" onclick="window.filtrarPorSubkpi('reg_normal')" title="Clic para filtrar todo el dashboard">
+                    <div class="familia-item-name">Regulares</div>
+                    <div class="familia-item-sub">Ticket vacío · Ejecutado</div>
+                    <div class="familia-item-num" id="kpiRegNormal">0</div>
+                </button>
+                <button type="button" id="btnSubkpi_reg_adelantado" class="familia-item-btn" onclick="window.filtrarPorSubkpi('reg_adelantado')" title="Clic para filtrar todo el dashboard">
+                    <div class="familia-item-name">Adelantados</div>
+                    <div class="familia-item-sub">Regularizado · Ejecutado</div>
+                    <div class="familia-item-num" id="kpiRegAdelantado">0</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Familia 2: Incidencias -->
+        <div class="familia-card familia-inc">
+            <div class="familia-top">
+                <span class="familia-titulo">Incidencias (Ejecutadas)</span>
+                <span class="familia-total" id="totalFamiliaInc">0</span>
+            </div>
+            <div class="familia-items">
+                <button type="button" id="btnSubkpi_inc_regular" class="familia-item-btn" onclick="window.filtrarPorSubkpi('inc_regular')" title="Clic para filtrar todo el dashboard">
+                    <div class="familia-item-name">Inc. Regulares</div>
+                    <div class="familia-item-sub">Ticket vacío · Ejecutado</div>
+                    <div class="familia-item-num" id="kpiIncRegular">0</div>
+                </button>
+                <button type="button" id="btnSubkpi_inc_reg" class="familia-item-btn" onclick="window.filtrarPorSubkpi('inc_reg')" title="Clic para filtrar todo el dashboard">
+                    <div class="familia-item-name">Inc. Regularizadas</div>
+                    <div class="familia-item-sub">Regularizado · Ejecutado</div>
+                    <div class="familia-item-num" id="kpiIncReg">0</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Familia 3: Observaciones / Cierre -->
+        <div class="familia-card familia-obs">
+            <div class="familia-top">
+                <span class="familia-titulo">Incompletos y Cancelados</span>
+                <span class="familia-total" id="totalFamiliaObs">0</span>
+            </div>
+            <div class="familia-items">
+                <button type="button" id="btnSubkpi_incompletos" class="familia-item-btn" onclick="window.filtrarPorSubkpi('incompletos')" title="Clic para filtrar todo el dashboard">
+                    <div class="familia-item-name">Incompletos</div>
+                    <div class="familia-item-sub">Estado Ticket: Incompleto</div>
+                    <div class="familia-item-num" id="kpiIncompletos">0</div>
+                </button>
+                <button type="button" id="btnSubkpi_cancelados" class="familia-item-btn" onclick="window.filtrarPorSubkpi('cancelados')" title="Clic para filtrar todo el dashboard">
+                    <div class="familia-item-name">Cancelados</div>
+                    <div class="familia-item-sub">Estado: Cancelado</div>
+                    <div class="familia-item-num" id="kpiCancelados">0</div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GRÁFICOS: POR DESARROLLADOR BI Y POR PROCESO (AMBOS CLICABLES) -->
+    <div class="paneles-grid">
+
+        <!-- Panel 1: Cantidad de pases por Desarrollador BI (Barras apiladas Reg / Ing, clicables) -->
+        <div class="panel-card" style="margin-bottom: 0;">
+            <div class="panel-header-flex">
+                <div>
+                    <h5 class="panel-title">Cantidad de Pases por Desarrollador BI</h5>
+                    <p class="dashboard-subtitle">Haz clic en una persona para filtrar todo el dashboard</p>
+                </div>
+                <div class="leyenda-entorno">
+                    <span class="leyenda-item"><span class="leyenda-dot dot-reg"></span>Regulatorio</span>
+                    <span class="leyenda-item"><span class="leyenda-dot dot-ing"></span>Ingeniería</span>
+                </div>
+            </div>
+            <div id="contenedorBarrasDev"></div>
+        </div>
+
+        <!-- Panel 2: Cantidad de pases por Proceso separado por Estado (Ejecutado / Cancelado) -->
+        <div class="panel-card" style="margin-bottom: 0;">
+            <div class="panel-header-flex">
+                <div>
+                    <h5 class="panel-title">Cantidad de Pases por Proceso</h5>
+                    <p class="dashboard-subtitle">Separado por Estado (Ejecutado / Cancelado); clic para filtrar</p>
+                </div>
+                <div class="leyenda-entorno">
+                    <span class="leyenda-item"><span class="leyenda-dot dot-ejec"></span>Ejecutado</span>
+                    <span class="leyenda-item"><span class="leyenda-dot dot-canc"></span>Cancelado</span>
+                </div>
+            </div>
+            <div id="contenedorBarrasProceso"></div>
+        </div>
+
+    </div>
+
+    <!-- SECCIÓN 3 (ARRIBA): CTI REPETIDOS EN UN MISMO PROCESO -->
+    <div class="panel-card">
+        <div class="panel-header-flex">
+            <div>
+                <h5 class="panel-title">🔁 CTI con Múltiples Pases en el Mismo Proceso</h5>
+                <p class="dashboard-subtitle">Haz clic en una fila para filtrar los demás gráficos y el detalle a ese Proceso + CTI.</p>
+            </div>
+            <span id="badgeCtiRepetidos" class="badge-ok">0 CTI repetidos</span>
+        </div>
+        <div id="contenedorCtiRepetidos"></div>
+    </div>
+
+    <!-- SECCIÓN 4 (DEBAJO): TABLA DE PASES / INCOMPLETOS / PENDIENTES POR VERIFICAR / CANCELADOS -->
+    <div class="panel-card" style="margin-bottom: 0;">
+        <div class="panel-header-flex">
+            <div>
+                <h5 class="panel-title" id="tituloTablaPases">📋 Detalle de Pases</h5>
+                <p class="dashboard-subtitle" id="subtituloTablaPases">Ordenado por Fecha Solicitado (más reciente primero)</p>
+            </div>
+            <div class="tabs-pases" style="margin-bottom: 0;">
+                <button type="button" id="tabTodos" class="btn-tab-pase active" onclick="window.cambiarTabPases('todos')">Todos (0)</button>
+                <button type="button" id="tabIncompletos" class="btn-tab-pase" onclick="window.cambiarTabPases('incompletos')">Incompletos (0)</button>
+                <button type="button" id="tabPendVerif" class="btn-tab-pase" onclick="window.cambiarTabPases('pend_verif')">Pend. por verificar (0)</button>
+                <button type="button" id="tabCancelados" class="btn-tab-pase" onclick="window.cambiarTabPases('cancelados')">Cancelados (0)</button>
+            </div>
+        </div>
+        <div class="tabla-scroll-x" id="contenedorTablaPases"></div>
+    </div>
+
+</div>
+
+<script id="datosPasesDashboardJson" type="application/json">
+{{ registros_json | tojson | safe }}
+</script>
+
+<script>
+let tabPasesActual = "todos";
+let ultimosPasesFiltrados = [];
+let procesoSeleccionado = "";
+let ctiSeleccionado = { proceso: "", cti: "" };
+let subkpiSeleccionado = "";
+
+const NOMBRES_SUBKPI = {
+    reg_normal: "Pases Regulares",
+    reg_adelantado: "Pases Regulares Adelantados",
+    inc_regular: "Incidencias Regulares",
+    inc_reg: "Incidencias Regularizadas",
+    incompletos: "Incompletos",
+    cancelados: "Cancelados"
+};
+
+window.irDashboard = function(url) {
+    if (typeof cargarContenido === "function") {
+        cargarContenido(url);
+    } else {
+        window.location.href = url;
+    }
+};
+
+function obtenerRegistrosDashboard() {
+    const el = document.getElementById("datosPasesDashboardJson");
+    if (!el) return [];
+    try {
+        return JSON.parse(el.textContent || "[]");
+    } catch (e) {
+        console.error("Error parseando datos del dashboard:", e);
+        return [];
+    }
+}
+
+function parsearFechaSoloDia(valor) {
+    const s = String(valor || "").trim();
+    if (!s) return null;
+
+    // Formato DD/MM/YYYY [HH:MM[:SS]]
+    const mDMY = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (mDMY) {
+        const y = Number(mDMY[3]);
+        const m = Number(mDMY[2]) - 1;
+        const d = Number(mDMY[1]);
+        return new Date(y, m, d).getTime();
+    }
+
+    // Formato YYYY-MM-DD [HH:MM[:SS]]
+    const mYMD = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (mYMD) {
+        const y = Number(mYMD[1]);
+        const m = Number(mYMD[2]) - 1;
+        const d = Number(mYMD[3]);
+        return new Date(y, m, d).getTime();
+    }
+
+    return null;
+}
+
+function parsearFechaHoraTimestamp(valor) {
+    const s = String(valor || "").trim();
+    if (!s) return null;
+
+    // Formato DD/MM/YYYY [HH:MM[:SS]]
+    const mDMY = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+    if (mDMY) {
+        return new Date(
+            Number(mDMY[3]),
+            Number(mDMY[2]) - 1,
+            Number(mDMY[1]),
+            Number(mDMY[4] || 0),
+            Number(mDMY[5] || 0),
+            Number(mDMY[6] || 0)
+        ).getTime();
+    }
+
+    // Formato YYYY-MM-DD [HH:MM[:SS]]
+    const mYMD = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+    if (mYMD) {
+        return new Date(
+            Number(mYMD[1]),
+            Number(mYMD[2]) - 1,
+            Number(mYMD[3]),
+            Number(mYMD[4] || 0),
+            Number(mYMD[5] || 0),
+            Number(mYMD[6] || 0)
+        ).getTime();
+    }
+
+    return null;
+}
+
+function parsearInputDate(val) {
+    if (!val) return null;
+    const partes = val.split("-");
+    if (partes.length !== 3) return null;
+    return new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2])).getTime();
+}
+
+function escaparHtml(texto) {
+    return String(texto || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function escaparJsAttr(texto) {
+    return escaparHtml(texto).replace(/'/g, "&#39;");
+}
+
+function esPaseIncompleto(p) {
+    const estTk = String(p.estado_tickets || "").trim().toLowerCase();
+    return estTk === "incompleto";
+}
+
+function esPasePendienteVerificacion(p) {
+    const verif = String(p.verificado || "").trim();
+    return !verif || verif.toLowerCase() !== "verificado";
+}
+
+function esPaseCancelado(p) {
+    const estPase = String(p.estado || "").trim().toLowerCase();
+    return estPase === "cancelado" || estPase === "cancelada";
+}
+
+function clasificarSubkpi(p) {
+    const tipo = String(p.tipo || "").trim().toLowerCase();
+    const ticket = String(p.estado_tickets || "").trim().toLowerCase();
+    const estado = String(p.estado || "").trim().toLowerCase();
+
+    if (esPaseCancelado(p)) return "cancelados";
+    if (ticket === "incompleto") return "incompletos";
+
+    const esEjecutado = estado === "ejecutado" || estado === "ejecutada";
+    if (!esEjecutado) return "";
+
+    if (tipo === "regular" && ticket === "") return "reg_normal";
+    if (tipo === "regular" && ticket === "regularizado") return "reg_adelantado";
+    if (tipo === "incidencia" && ticket === "") return "inc_regular";
+    if (tipo === "incidencia" && ticket === "regularizado") return "inc_reg";
+
+    return "";
+}
+
+function actualizarEstadoVisualSubkpis() {
+    ["reg_normal", "reg_adelantado", "inc_regular", "inc_reg", "incompletos", "cancelados"].forEach(k => {
+        document.getElementById(`btnSubkpi_${k}`)?.classList.toggle("active-item", subkpiSeleccionado === k);
+    });
+}
+
+window.filtrarPorSubkpi = function(clave) {
+    if (!clave || subkpiSeleccionado === clave) {
+        subkpiSeleccionado = "";
+    } else {
+        subkpiSeleccionado = clave;
+        tabPasesActual = "todos";
+        document.getElementById("tabTodos")?.classList.add("active");
+        document.getElementById("tabIncompletos")?.classList.remove("active");
+        document.getElementById("tabPendVerif")?.classList.remove("active");
+        document.getElementById("tabCancelados")?.classList.remove("active");
+    }
+    actualizarEstadoVisualSubkpis();
+    window.actualizarDashboard();
+};
+
+window.seleccionarDesarrolladorBarra = function(dev) {
+    const selectDev = document.getElementById("filtroDesarrolladorDash");
+    if (!selectDev) return;
+    if (selectDev.value === dev) {
+        selectDev.value = "";
+    } else {
+        selectDev.value = dev;
+    }
+    window.actualizarDashboard();
+};
+
+window.seleccionarProcesoBarra = function(proc) {
+    if (!proc || procesoSeleccionado.toLowerCase() === proc.toLowerCase()) {
+        procesoSeleccionado = "";
+    } else {
+        procesoSeleccionado = proc;
+    }
+    window.actualizarDashboard();
+};
+
+window.seleccionarCtiRepetido = function(proc, cti) {
+    if (
+        !cti ||
+        (ctiSeleccionado.cti.toLowerCase() === String(cti).toLowerCase() &&
+         ctiSeleccionado.proceso.toLowerCase() === String(proc).toLowerCase())
+    ) {
+        ctiSeleccionado = { proceso: "", cti: "" };
+    } else {
+        ctiSeleccionado = { proceso: proc, cti: cti };
+    }
+    window.actualizarDashboard();
+};
+
+window.cambiarTabPases = function(tab) {
+    tabPasesActual = tab;
+    document.getElementById("tabTodos")?.classList.toggle("active", tab === "todos");
+    document.getElementById("tabIncompletos")?.classList.toggle("active", tab === "incompletos");
+    document.getElementById("tabPendVerif")?.classList.toggle("active", tab === "pend_verif");
+    document.getElementById("tabCancelados")?.classList.toggle("active", tab === "cancelados");
+    renderizarTablaDetallePases(ultimosPasesFiltrados);
+};
+
+window.limpiarFiltrosDashboard = function() {
+    const campoFecha = document.getElementById("filtroCampoFecha");
+    const desde = document.getElementById("filtroFechaDesde");
+    const hasta = document.getElementById("filtroFechaHasta");
+    const dev = document.getElementById("filtroDesarrolladorDash");
+
+    if (campoFecha) campoFecha.value = "fechasolicitado";
+    if (desde) desde.value = "";
+    if (hasta) hasta.value = "";
+    if (dev) dev.value = "";
+    procesoSeleccionado = "";
+    ctiSeleccionado = { proceso: "", cti: "" };
+    subkpiSeleccionado = "";
+    actualizarEstadoVisualSubkpis();
+
+    window.actualizarDashboard();
+};
+
+function renderizarTablaDetallePases(filtrados) {
+    const cont = document.getElementById("contenedorTablaPases");
+    const subTabla = document.getElementById("subtituloTablaPases");
+    if (!cont) return;
+
+    const incompletos = filtrados.filter(esPaseIncompleto);
+    const pendVerif = filtrados.filter(esPasePendienteVerificacion);
+    const cancelados = filtrados.filter(esPaseCancelado);
+
+    const btnTodos = document.getElementById("tabTodos");
+    const btnInc = document.getElementById("tabIncompletos");
+    const btnPend = document.getElementById("tabPendVerif");
+    const btnCanc = document.getElementById("tabCancelados");
+    if (btnTodos) btnTodos.textContent = `Todos (${filtrados.length})`;
+    if (btnInc) btnInc.textContent = `Incompletos (${incompletos.length})`;
+    if (btnPend) btnPend.textContent = `Pend. por verificar (${pendVerif.length})`;
+    if (btnCanc) btnCanc.textContent = `Cancelados (${cancelados.length})`;
+
+    let listaMostrar = filtrados;
+    if (tabPasesActual === "incompletos") listaMostrar = incompletos;
+    else if (tabPasesActual === "pend_verif") listaMostrar = pendVerif;
+    else if (tabPasesActual === "cancelados") listaMostrar = cancelados;
+
+    if (subTabla) {
+        subTabla.textContent = subkpiSeleccionado
+            ? `Filtrado por: ${NOMBRES_SUBKPI[subkpiSeleccionado] || subkpiSeleccionado} · Ordenado por Fecha Solicitado DESC`
+            : "Ordenado por Fecha Solicitado (más reciente primero)";
+    }
+
+    // Ordenar siempre por Fecha Solicitado DESC (más reciente primero)
+    const listaOrdenada = [...listaMostrar].sort((a, b) => {
+        const tsA = parsearFechaHoraTimestamp(a.fechasolicitado);
+        const tsB = parsearFechaHoraTimestamp(b.fechasolicitado);
+        if (tsA === null && tsB === null) return String(b.id || "").localeCompare(String(a.id || ""));
+        if (tsA === null) return 1;
+        if (tsB === null) return -1;
+        if (tsB !== tsA) return tsB - tsA;
+        return String(b.id || "").localeCompare(String(a.id || ""));
+    });
+
+    if (!listaOrdenada.length) {
+        cont.innerHTML = `<p class="dashboard-subtitle">No hay pases en esta categoría para el filtro seleccionado.</p>`;
+        return;
+    }
+
+    cont.innerHTML = `
+        <table class="tabla-detalle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Solicitado</th>
+                    <th>Entorno</th>
+                    <th>Tipo</th>
+                    <th>Proceso</th>
+                    <th>Descripción</th>
+                    <th>CTI</th>
+                    <th>Estado</th>
+                    <th>Estado Tickets</th>
+                    <th>Desarrollador BI</th>
+                    <th>Verificado</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${listaOrdenada.map(p => {
+                    const verifVal = String(p.verificado || "Pendiente por verificar").trim();
+                    const esVerif = verifVal.toLowerCase() === "verificado";
+                    const badgeVerif = esVerif
+                        ? `<span class="estado-pill-ok">Verificado</span>`
+                        : `<span class="estado-pill-pend">${escaparHtml(verifVal)}</span>`;
+
+                    const estPaseVal = String(p.estado || "").trim();
+                    const estPaseLower = estPaseVal.toLowerCase();
+                    let badgeEstado = escaparHtml(estPaseVal || "-");
+                    if (estPaseLower === "cancelado" || estPaseLower === "cancelada") {
+                        badgeEstado = `<span class="estado-pill-canc">${escaparHtml(estPaseVal)}</span>`;
+                    } else if (estPaseLower === "ejecutado" || estPaseLower === "ejecutada") {
+                        badgeEstado = `<span class="estado-pill-ok">${escaparHtml(estPaseVal)}</span>`;
+                    }
+
+                    const estTkVal = String(p.estado_tickets || "").trim();
+                    const badgeTk = estTkVal.toLowerCase() === "incompleto"
+                        ? `<span class="estado-pill-pend">Incompleto</span>`
+                        : escaparHtml(estTkVal || "-");
+
+                    return `
+                        <tr>
+                            <td><strong>${escaparHtml(p.id)}</strong></td>
+                            <td>${escaparHtml(p.fechasolicitado || "-")}</td>
+                            <td>${escaparHtml(p.entorno || "-")}</td>
+                            <td>${escaparHtml(p.tipo || "-")}</td>
+                            <td>${escaparHtml(p.proceso || "Sin proceso")}</td>
+                            <td>${escaparHtml(p.descripcion || "-")}</td>
+                            <td>${escaparHtml(p.CTI || "-")}</td>
+                            <td>${badgeEstado}</td>
+                            <td>${badgeTk}</td>
+                            <td>${escaparHtml(p.desarrolladorbi || "Sin asignar")}</td>
+                            <td>${badgeVerif}</td>
+                        </tr>
+                    `;
+                }).join("")}
+            </tbody>
+        </table>
+    `;
+}
+
+window.actualizarDashboard = function() {
+    const todos = obtenerRegistrosDashboard();
+    const campoFecha = document.getElementById("filtroCampoFecha")?.value || "fechasolicitado";
+    const desdeVal = document.getElementById("filtroFechaDesde")?.value || "";
+    const hastaVal = document.getElementById("filtroFechaHasta")?.value || "";
+    const devSel = (document.getElementById("filtroDesarrolladorDash")?.value || "").trim();
+
+    const tsDesde = parsearInputDate(desdeVal);
+    const tsHasta = parsearInputDate(hastaVal);
+
+    // Actualizar chips visuales de filtros activos
+    const chipProcEl = document.getElementById("chipProcesoActivo");
+    if (chipProcEl) {
+        if (procesoSeleccionado) {
+            chipProcEl.style.display = "inline-flex";
+            chipProcEl.textContent = `Proceso: ${procesoSeleccionado} ✕`;
+        } else {
+            chipProcEl.style.display = "none";
+            chipProcEl.textContent = "";
+        }
+    }
+
+    const chipCtiEl = document.getElementById("chipCtiActivo");
+    if (chipCtiEl) {
+        if (ctiSeleccionado.cti) {
+            chipCtiEl.style.display = "inline-flex";
+            chipCtiEl.textContent = `CTI: ${ctiSeleccionado.cti} (${ctiSeleccionado.proceso}) ✕`;
+        } else {
+            chipCtiEl.style.display = "none";
+            chipCtiEl.textContent = "";
+        }
+    }
+
+    const chipSubEl = document.getElementById("chipSubkpiActivo");
+    if (chipSubEl) {
+        if (subkpiSeleccionado) {
+            chipSubEl.style.display = "inline-flex";
+            chipSubEl.textContent = `Clasificación: ${NOMBRES_SUBKPI[subkpiSeleccionado] || subkpiSeleccionado} ✕`;
+        } else {
+            chipSubEl.style.display = "none";
+            chipSubEl.textContent = "";
+        }
+    }
+
+    // Base filtrada por período, desarrollador y proceso
+    const baseSinSubkpi = todos.filter(p => {
+        if (devSel) {
+            const devItem = String(p.desarrolladorbi || "Sin asignar").trim();
+            if (devItem.toLowerCase() !== devSel.toLowerCase()) {
+                return false;
+            }
+        }
+
+        if (procesoSeleccionado) {
+            const procItem = String(p.proceso || "").trim() || "Sin proceso";
+            if (procItem.toLowerCase() !== procesoSeleccionado.toLowerCase()) {
+                return false;
+            }
+        }
+
+        if (tsDesde !== null || tsHasta !== null) {
+            const tsReg = parsearFechaSoloDia(p[campoFecha]);
+            if (tsReg === null) return false;
+            if (tsDesde !== null && tsReg < tsDesde) return false;
+            if (tsHasta !== null && tsReg > tsHasta) return false;
+        }
+
+        return true;
+    });
+
+    // Conteo de los 6 grupos y totales por familia
+    let cntRegNormal = 0;
+    let cntRegAdelantado = 0;
+    let cntIncRegular = 0;
+    let cntIncReg = 0;
+    let cntIncompletos = 0;
+    let cntCancelados = 0;
+
+    baseSinSubkpi.forEach(p => {
+        const claseSub = clasificarSubkpi(p);
+        if (claseSub === "reg_normal") cntRegNormal += 1;
+        else if (claseSub === "reg_adelantado") cntRegAdelantado += 1;
+        else if (claseSub === "inc_regular") cntIncRegular += 1;
+        else if (claseSub === "inc_reg") cntIncReg += 1;
+        else if (claseSub === "incompletos") cntIncompletos += 1;
+        else if (claseSub === "cancelados") cntCancelados += 1;
+    });
+
+    document.getElementById("kpiRegNormal").textContent = cntRegNormal;
+    document.getElementById("kpiRegAdelantado").textContent = cntRegAdelantado;
+    document.getElementById("kpiIncRegular").textContent = cntIncRegular;
+    document.getElementById("kpiIncReg").textContent = cntIncReg;
+    document.getElementById("kpiIncompletos").textContent = cntIncompletos;
+    document.getElementById("kpiCancelados").textContent = cntCancelados;
+
+    document.getElementById("totalFamiliaReg").textContent = cntRegNormal + cntRegAdelantado;
+    document.getElementById("totalFamiliaInc").textContent = cntIncRegular + cntIncReg;
+    document.getElementById("totalFamiliaObs").textContent = cntIncompletos + cntCancelados;
+
+    // Aplicar filtro de clasificación seleccionada (si aplica) antes de calcular CTI repetidos y demás gráficos
+    const baseConSubkpi = baseSinSubkpi.filter(p => {
+        if (!subkpiSeleccionado) return true;
+        return clasificarSubkpi(p) === subkpiSeleccionado;
+    });
+
+    const mapaProcesoCti = {};
+    baseConSubkpi.forEach(p => {
+        const proc = String(p.proceso || "").trim() || "Sin proceso";
+        const dev = String(p.desarrolladorbi || "").trim() || "Sin asignar";
+        const ctiVal = String(p.CTI || "").trim();
+        if (ctiVal && ctiVal.toUpperCase() !== "DEFAULT") {
+            const claveCti = `${proc.toLowerCase()}||${ctiVal.toLowerCase()}`;
+            if (!mapaProcesoCti[claveCti]) {
+                mapaProcesoCti[claveCti] = {
+                    proceso: proc,
+                    cti: ctiVal,
+                    cantidad: 0,
+                    ids: [],
+                    devs: new Set()
+                };
+            }
+            mapaProcesoCti[claveCti].cantidad += 1;
+            if (p.id) mapaProcesoCti[claveCti].ids.push(p.id);
+            mapaProcesoCti[claveCti].devs.add(dev);
+        }
+    });
+
+    // Aplicar también el filtro de CTI repetido si hay uno seleccionado
+    const filtrados = baseConSubkpi.filter(p => {
+        if (!ctiSeleccionado.cti) return true;
+        const procItem = String(p.proceso || "").trim() || "Sin proceso";
+        const ctiItem = String(p.CTI || "").trim();
+        return (
+            procItem.toLowerCase() === ctiSeleccionado.proceso.toLowerCase() &&
+            ctiItem.toLowerCase() === ctiSeleccionado.cti.toLowerCase()
+        );
+    });
+
+    ultimosPasesFiltrados = filtrados;
+
+    const total = filtrados.length;
+    let totalReg = 0;
+    let totalIng = 0;
+    let totalOtros = 0;
+
+    const mapaProcesos = {};
+    const mapaDevs = {};
+
+    filtrados.forEach(p => {
+        const ent = String(p.entorno || "").trim().toLowerCase().replace(/í/g, "i");
+        if (ent === "regulatorio") {
+            totalReg += 1;
+        } else if (ent === "ingenieria") {
+            totalIng += 1;
+        } else {
+            totalOtros += 1;
+        }
+
+        const proc = String(p.proceso || "").trim() || "Sin proceso";
+        if (!mapaProcesos[proc]) {
+            mapaProcesos[proc] = { total: 0, ejecutado: 0, cancelado: 0 };
+        }
+        mapaProcesos[proc].total += 1;
+
+        const estLower = String(p.estado || "").trim().toLowerCase();
+        if (estLower === "cancelado" || estLower === "cancelada") {
+            mapaProcesos[proc].cancelado += 1;
+        } else {
+            mapaProcesos[proc].ejecutado += 1;
+        }
+
+        const dev = String(p.desarrolladorbi || "").trim() || "Sin asignar";
+        if (!mapaDevs[dev]) {
+            mapaDevs[dev] = { total: 0, regulatorio: 0, ingenieria: 0 };
+        }
+        mapaDevs[dev].total += 1;
+        if (ent === "regulatorio") mapaDevs[dev].regulatorio += 1;
+        if (ent === "ingenieria") mapaDevs[dev].ingenieria += 1;
+    });
+
+    // Actualizar subtítulo
+    const partesSub = [];
+    if (desdeVal || hastaVal) {
+        const nomCampo = campoFecha === "fechaejecucion" ? "Fecha Ejecución" : "Fecha Solicitado";
+        partesSub.push(`${nomCampo}: ${desdeVal || "inicio"} a ${hastaVal || "hoy"}`);
+    }
+    if (devSel) {
+        partesSub.push(`Desarrollador BI: ${devSel}`);
+    }
+    if (procesoSeleccionado) {
+        partesSub.push(`Proceso: ${procesoSeleccionado}`);
+    }
+    if (subkpiSeleccionado) {
+        partesSub.push(`Clasificación: ${NOMBRES_SUBKPI[subkpiSeleccionado] || subkpiSeleccionado}`);
+    }
+    if (ctiSeleccionado.cti) {
+        partesSub.push(`CTI: ${ctiSeleccionado.cti}`);
+    }
+    const subEl = document.getElementById("subtituloPeriodo");
+    if (subEl) {
+        subEl.textContent = partesSub.length
+            ? `Filtros activos → ${partesSub.join(" | ")}`
+            : "Mostrando todos los registros cargados en /pases";
+    }
+
+    // Actualizar Cards superiores
+    document.getElementById("kpiTotalRegistros").textContent = total;
+    document.getElementById("kpiMetaTotal").textContent = `De ${todos.length} registros totales en el sistema`;
+
+    const pctReg = total > 0 ? ((totalReg / total) * 100).toFixed(1) : "0.0";
+    const pctIng = total > 0 ? ((totalIng / total) * 100).toFixed(1) : "0.0";
+    document.getElementById("kpiTotalRegulatorio").textContent = totalReg;
+    document.getElementById("kpiPctRegulatorio").textContent = `Regulatorio (${pctReg}%)`;
+    document.getElementById("kpiTotalIngenieria").textContent = totalIng;
+    document.getElementById("kpiPctIngenieria").textContent = `Ingeniería (${pctIng}%)`;
+
+    const otrosEl = document.getElementById("kpiOtrosEntornos");
+    if (otrosEl) {
+        if (totalOtros > 0) {
+            otrosEl.style.display = "block";
+            otrosEl.textContent = `Otros / sin especificar: ${totalOtros}`;
+        } else {
+            otrosEl.style.display = "none";
+        }
+    }
+
+    const listaProcesos = Object.entries(mapaProcesos)
+        .map(([proceso, info]) => ({
+            proceso,
+            cantidad: info.total,
+            ejecutado: info.ejecutado,
+            cancelado: info.cancelado,
+            porcentaje: total > 0 ? ((info.total / total) * 100).toFixed(1) : "0.0"
+        }))
+        .sort((a, b) => (b.cantidad - a.cantidad) || a.proceso.localeCompare(b.proceso, "es"));
+
+    const listaDevs = Object.entries(mapaDevs)
+        .map(([desarrollador, info]) => ({
+            desarrollador,
+            cantidad: info.total,
+            regulatorio: info.regulatorio,
+            ingenieria: info.ingenieria,
+            porcentaje: total > 0 ? ((info.total / total) * 100).toFixed(1) : "0.0"
+        }))
+        .sort((a, b) => (b.cantidad - a.cantidad) || a.desarrollador.localeCompare(b.desarrollador, "es"));
+
+    document.getElementById("kpiTotalProcesos").textContent = listaProcesos.length;
+    document.getElementById("kpiTotalPersonas").textContent = `Desarrolladores BI en el período: ${listaDevs.length}`;
+
+    // Renderizar Desarrolladores BI con barra apilada Reg (verde) / Ing (ámbar), clicable
+    const barrasDevEl = document.getElementById("contenedorBarrasDev");
+    if (!listaDevs.length) {
+        barrasDevEl.innerHTML = `<p class="dashboard-subtitle">No hay registros para el filtro seleccionado.</p>`;
+    } else {
+        const maxDev = listaDevs[0].cantidad || 1;
+        barrasDevEl.innerHTML = listaDevs.map(d => {
+            const anchoTotalPct = (d.cantidad / maxDev) * 100;
+            const anchoRegPct = d.cantidad > 0 ? (anchoTotalPct * (d.regulatorio / d.cantidad)) : 0;
+            const anchoIngPct = d.cantidad > 0 ? (anchoTotalPct * (d.ingenieria / d.cantidad)) : 0;
+
+            const etiquetaReg = d.regulatorio > 0 ? `<span class="chip-reg">Reg: ${d.regulatorio}</span>` : "";
+            const etiquetaIng = d.ingenieria > 0 ? `<span class="chip-ing">Ing: ${d.ingenieria}</span>` : "";
+
+            const textoDentroReg = (d.regulatorio > 0 && anchoRegPct >= 7) ? d.regulatorio : "";
+            const textoDentroIng = (d.ingenieria > 0 && anchoIngPct >= 7) ? d.ingenieria : "";
+
+            const esSeleccionado = devSel && d.desarrollador.toLowerCase() === devSel.toLowerCase();
+
+            return `
+                <div class="bar-row bar-row-clickable ${esSeleccionado ? "bar-row-selected" : ""}" onclick="window.seleccionarDesarrolladorBarra('${escaparJsAttr(d.desarrollador)}')">
+                    <div class="bar-header">
+                        <span><strong>${escaparHtml(d.desarrollador)}</strong></span>
+                        <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span class="chips-entorno">${etiquetaReg}${etiquetaIng}</span>
+                            <span><strong>${d.cantidad} pases</strong> (${d.porcentaje}%)</span>
+                        </span>
+                    </div>
+                    <div class="bar-track">
+                        ${d.regulatorio > 0 ? `<div class="bar-seg-reg" style="width: ${anchoRegPct.toFixed(2)}%;" title="Regulatorio: ${d.regulatorio}">${textoDentroReg}</div>` : ""}
+                        ${d.ingenieria > 0 ? `<div class="bar-seg-ing" style="width: ${anchoIngPct.toFixed(2)}%;" title="Ingeniería: ${d.ingenieria}">${textoDentroIng}</div>` : ""}
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    // Renderizar Procesos separado por Estado: Ejecutado (azul) / Cancelado (gris)
+    const barrasProcEl = document.getElementById("contenedorBarrasProceso");
+    if (!listaProcesos.length) {
+        barrasProcEl.innerHTML = `<p class="dashboard-subtitle">No hay procesos para el filtro seleccionado.</p>`;
+    } else {
+        const maxProc = listaProcesos[0].cantidad || 1;
+        barrasProcEl.innerHTML = listaProcesos.map(item => {
+            const anchoTotalPct = (item.cantidad / maxProc) * 100;
+            const anchoEjecPct = item.cantidad > 0 ? (anchoTotalPct * (item.ejecutado / item.cantidad)) : 0;
+            const anchoCancPct = item.cantidad > 0 ? (anchoTotalPct * (item.cancelado / item.cantidad)) : 0;
+
+            const etiquetaEjec = item.ejecutado > 0 ? `<span class="chip-ejec">Ejec: ${item.ejecutado}</span>` : "";
+            const etiquetaCanc = item.cancelado > 0 ? `<span class="chip-canc">Canc: ${item.cancelado}</span>` : "";
+
+            const textoDentroEjec = (item.ejecutado > 0 && anchoEjecPct >= 7) ? item.ejecutado : "";
+            const textoDentroCanc = (item.cancelado > 0 && anchoCancPct >= 7) ? item.cancelado : "";
+
+            const esProcSel = procesoSeleccionado && item.proceso.toLowerCase() === procesoSeleccionado.toLowerCase();
+
+            return `
+                <div class="bar-row bar-row-clickable ${esProcSel ? "bar-row-selected-proc" : ""}" onclick="window.seleccionarProcesoBarra('${escaparJsAttr(item.proceso)}')">
+                    <div class="bar-header">
+                        <span><strong>${escaparHtml(item.proceso)}</strong></span>
+                        <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span class="chips-entorno">${etiquetaEjec}${etiquetaCanc}</span>
+                            <span><strong>${item.cantidad} pases</strong> (${item.porcentaje}%)</span>
+                        </span>
+                    </div>
+                    <div class="bar-track">
+                        ${item.ejecutado > 0 ? `<div class="bar-seg-ejec" style="width: ${anchoEjecPct.toFixed(2)}%;" title="Ejecutado: ${item.ejecutado}">${textoDentroEjec}</div>` : ""}
+                        ${item.cancelado > 0 ? `<div class="bar-seg-canc" style="width: ${anchoCancPct.toFixed(2)}%;" title="Cancelado: ${item.cancelado}">${textoDentroCanc}</div>` : ""}
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    // Renderizar CTI repetidos por proceso (ARRIBA, clicable para filtrar todo)
+    const ctiRepetidos = Object.values(mapaProcesoCti)
+        .filter(item => item.cantidad > 1)
+        .sort((a, b) => (b.cantidad - a.cantidad) || a.proceso.localeCompare(b.proceso, "es"));
+
+    const badgeCti = document.getElementById("badgeCtiRepetidos");
+    const contCti = document.getElementById("contenedorCtiRepetidos");
+
+    if (badgeCti) {
+        if (ctiRepetidos.length > 0) {
+            badgeCti.className = "badge-alerta";
+            badgeCti.textContent = `${ctiRepetidos.length} CTI repetido${ctiRepetidos.length > 1 ? "s" : ""}`;
+        } else {
+            badgeCti.className = "badge-ok";
+            badgeCti.textContent = "0 CTI repetidos";
+        }
+    }
+
+    if (contCti) {
+        if (!ctiRepetidos.length) {
+            contCti.innerHTML = `<p class="dashboard-subtitle">Todos los CTI registrados en el filtro aparecen una sola vez por proceso.</p>`;
+        } else {
+            contCti.innerHTML = `
+                <table class="tabla-detalle" style="margin-top: 4px;">
+                    <thead>
+                        <tr>
+                            <th>Proceso</th>
+                            <th>CTI</th>
+                            <th class="num">Veces en Pases</th>
+                            <th>IDs de Pase</th>
+                            <th>Desarrollador BI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${ctiRepetidos.map(r => {
+                            const esCtiSel =
+                                ctiSeleccionado.cti &&
+                                ctiSeleccionado.cti.toLowerCase() === r.cti.toLowerCase() &&
+                                ctiSeleccionado.proceso.toLowerCase() === r.proceso.toLowerCase();
+                            return `
+                                <tr class="fila-cti-clickable ${esCtiSel ? "fila-cti-selected" : ""}" onclick="window.seleccionarCtiRepetido('${escaparJsAttr(r.proceso)}', '${escaparJsAttr(r.cti)}')">
+                                    <td><strong>${escaparHtml(r.proceso)}</strong></td>
+                                    <td>${escaparHtml(r.cti)}</td>
+                                    <td class="num"><span class="pill-veces">${r.cantidad} pases</span></td>
+                                    <td>${escaparHtml(r.ids.join(", "))}</td>
+                                    <td>${escaparHtml(Array.from(r.devs).join(", "))}</td>
+                                </tr>
+                            `;
+                        }).join("")}
+                    </tbody>
+                </table>
+            `;
+        }
+    }
+
+    // Renderizar Tabla de Pases / Incompletos / Pend. por verificar / Cancelados (DEBAJO, ordenado DESC)
+    renderizarTablaDetallePases(filtrados);
+};
+
+window.actualizarDashboard();
+document.addEventListener("DOMContentLoaded", window.actualizarDashboard);
+setTimeout(window.actualizarDashboard, 20);
+</script>
+{% endblock %}

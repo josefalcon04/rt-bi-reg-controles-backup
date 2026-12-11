@@ -2,7 +2,7 @@
 
 {% block contenido %}
 <style>
-    /* --- ESTILOS DE CABECERA Y BARRA LATERAL --- */
+    /* --- ESTILOS DE CABECERA --- */
     .page-title {
         text-align: center;
         margin-bottom: 20px;
@@ -11,76 +11,82 @@
     }
 
     .contenedor-principal {
-        display: flex;
-        gap: 20px;
         width: 100%;
-        align-items: flex-start;
     }
 
     .contenido-tabla {
-        flex: 3;
+        width: 100%;
+        min-width: 0;
     }
-        /* --- ESTILO DE TABLA ADAPTATIVO Y LEGIBLE --- */
-        .tabla-contenedor {
-            width: 100%;
-            overflow-x: auto;
-            background: #fff;
-            border: 1px solid #dee2e6;
-            border-radius: 6px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-            margin-bottom: 15px;
-        }
 
-        #tablaPases {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12px;
-            table-layout: auto; /* Permite que se distribuya mejor el espacio */
-        }
+    /* --- ESTILO DE TABLA ADAPTATIVO Y LEGIBLE --- */
+    .tabla-contenedor {
+        width: 100%;
+        overflow-x: auto;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        margin-bottom: 10px;
+    }
 
-        #tablaPases thead th {
-            background: #f8f9fa;
-            color: #333;
-            padding: 12px 10px;
-            font-weight: 600;
-            border-bottom: 2px solid #dee2e6;
-            border-right: 1px solid #e9ecef;
-            text-align: left;
-            position: relative;
-            user-select: none;
-            vertical-align: middle;
-        }
+    #tablaPases {
+        width: max-content;
+        min-width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
 
-        #tablaPases tbody td {
-            padding: 10px 10px;
-            border-bottom: 1px solid #e9ecef;
-            border-right: 1px solid #f1f3f5;
-            color: #333;
-            vertical-align: middle;
-            word-break: break-word; /* Permite que el texto baje ordenadamente sin romper la tabla */
-        }
+    #tablaPases thead th {
+        background: #f8f9fa;
+        color: #333;
+        padding: 11px 12px;
+        font-weight: 600;
+        border-bottom: 2px solid #dee2e6;
+        border-right: 1px solid #e9ecef;
+        text-align: left;
+        position: relative;
+        user-select: none;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
 
-        #tablaPases tbody tr:hover {
-            background-color: #f8f9fa;
-        }
+    #tablaPases tbody td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e9ecef;
+        border-right: 1px solid #f1f3f5;
+        color: #333;
+        vertical-align: middle;
+    }
 
-        /* Anchos específicos recomendados para ver toda la info cómodamente */
-        #tablaPases th:nth-child(1), #tablaPases td:nth-child(1) { width: 90px; }   /* ID */
-        #tablaPases th:nth-child(2), #tablaPases td:nth-child(2) { width: 110px; }  /* Fecha Sistema */
-        #tablaPases th:nth-child(3), #tablaPases td:nth-child(3) { width: 90px; }   /* Fecha */
-        #tablaPases th:nth-child(4), #tablaPases td:nth-child(4) { width: 140px; }  /* Proceso */
-        #tablaPases th:nth-child(5), #tablaPases td:nth-child(5) { width: 180px; }  /* Nombre Proceso */
-        #tablaPases th:nth-child(6), #tablaPases td:nth-child(6) { width: 100px; }  /* CTI */
-        #tablaPases th:nth-child(7), #tablaPases td:nth-child(7) { width: 90px; }   /* Tinkuy */
-        #tablaPases th:nth-child(8), #tablaPases td:nth-child(8) { width: 110px; }  /* Documentacion */
-        #tablaPases th:nth-child(9), #tablaPases td:nth-child(9) { width: 95px; }   /* ID Interno */
-        #tablaPases th:nth-child(10), #tablaPases td:nth-child(10) { width: 95px; }  /* Tipo */
-        #tablaPases th:nth-child(11), #tablaPases td:nth-child(11) { width: 110px; } /* Desarrollador BI */
-        #tablaPases th:nth-child(12), #tablaPases td:nth-child(12) { width: 100px; } /* Lider */
-        #tablaPases th:nth-child(13), #tablaPases td:nth-child(13) { width: 100px; } /* Responsable */
-        #tablaPases th:nth-child(14), #tablaPases td:nth-child(14) { width: 120px; text-align: center; } /* Acciones */
+    #tablaPases tbody tr:hover {
+        background-color: #f8f9fa;
+    }
 
-        /* --- ESTILOS EJECUTIVOS PARA LOS BOTONES SUPERIORES --- */
+    /* Espaciado cómodo para evitar cortar palabras como Regulatorio o Departamentos */
+    #tablaPases th:nth-child(1), #tablaPases td:nth-child(1) { min-width: 115px; white-space: nowrap; }  /* ID */
+    #tablaPases th:nth-child(2), #tablaPases td:nth-child(2) { min-width: 135px; white-space: nowrap; }  /* Fecha Sistema */
+    #tablaPases th:nth-child(3), #tablaPases td:nth-child(3) { min-width: 130px; white-space: nowrap; }  /* Fecha Solicitado */
+    #tablaPases th:nth-child(4), #tablaPases td:nth-child(4) { min-width: 130px; white-space: nowrap; }  /* Fecha Ejecución */
+    #tablaPases th:nth-child(5), #tablaPases td:nth-child(5) { min-width: 115px; white-space: nowrap; }  /* Entorno */
+    #tablaPases th:nth-child(6), #tablaPases td:nth-child(6) { min-width: 105px; white-space: nowrap; }  /* Tipo */
+    #tablaPases th:nth-child(7), #tablaPases td:nth-child(7) { min-width: 115px; white-space: nowrap; }  /* Estado Tickets */
+    #tablaPases th:nth-child(8), #tablaPases td:nth-child(8) { min-width: 210px; max-width: 280px; }       /* Proceso */
+    #tablaPases th:nth-child(9), #tablaPases td:nth-child(9) { min-width: 260px; max-width: 360px; }       /* Descripción */
+    #tablaPases th:nth-child(10), #tablaPases td:nth-child(10) { min-width: 105px; white-space: nowrap; } /* CTI */
+    #tablaPases th:nth-child(11), #tablaPases td:nth-child(11) { min-width: 115px; white-space: nowrap; } /* TICERT */
+    #tablaPases th:nth-child(12), #tablaPases td:nth-child(12) { min-width: 100px; white-space: nowrap; } /* REQI */
+    #tablaPases th:nth-child(13), #tablaPases td:nth-child(13) { min-width: 115px; white-space: nowrap; } /* INCIDENCIA */
+    #tablaPases th:nth-child(14), #tablaPases td:nth-child(14) { min-width: 100px; white-space: nowrap; } /* PROI */
+    #tablaPases th:nth-child(15), #tablaPases td:nth-child(15) { min-width: 115px; white-space: nowrap; } /* Documentación */
+    #tablaPases th:nth-child(16), #tablaPases td:nth-child(16) { min-width: 105px; white-space: nowrap; } /* Estado */
+    #tablaPases th:nth-child(17), #tablaPases td:nth-child(17) { min-width: 145px; white-space: nowrap; } /* Desarrollador BI */
+    #tablaPases th:nth-child(18), #tablaPases td:nth-child(18) { min-width: 145px; white-space: nowrap; } /* Líder Integratel */
+    #tablaPases th:nth-child(19), #tablaPases td:nth-child(19) { min-width: 145px; white-space: nowrap; } /* Responsable PaP */
+    #tablaPases th:nth-child(20), #tablaPases td:nth-child(20) { min-width: 155px; white-space: nowrap; } /* Verificado */
+    #tablaPases th:nth-child(21), #tablaPases td:nth-child(21) { min-width: 145px; white-space: nowrap; text-align: center; } /* Acciones */
+
+    /* --- ESTILOS EJECUTIVOS PARA LOS BOTONES SUPERIORES --- */
     .actions-left {
         display: flex;
         gap: 8px;
@@ -112,6 +118,29 @@
     .btn-exec-csv { background-color: #1ded8c; color: #000 !important; } /* Celeste claro */
     .btn-exec-excel { background-color: #065d43; }  /* Verde agua */
     .btn-exec-import { background-color: #6c757d; } /* Gris plomo */
+    .btn-exec-dashboard { background-color: #4f46e5; } /* Índigo ejecutivo para Dashboard */
+
+    /* --- BADGE / SELECTOR DE VERIFICACIÓN --- */
+    .select-verificado {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        border: 1px solid #ced4da;
+        cursor: pointer;
+    }
+
+    .verificado-ok {
+        background-color: #d1e7dd;
+        color: #0f5132;
+        border-color: #badbcc;
+    }
+
+    .verificado-pend {
+        background-color: #fff3cd;
+        color: #664d03;
+        border-color: #ffecb5;
+    }
 
     /* --- ESTILOS MODERNOS PARA LOS BOTONES DE ACCIÓN (ESTILO IMAGEN) --- */
     .acciones {
@@ -146,22 +175,92 @@
         opacity: 0.85;
     }
 
-        /* --- MANEJADOR PARA REDIMENSIONAR COLUMNAS --- */
-        .resizer {
-            position: absolute;
-            right: 0;
-            top: 0;
-            bottom: 0;
-            width: 5px;
-            cursor: col-resize;
-            user-select: none;
-            touch-action: none;
-        }
+    /* --- PAGINACIÓN INFERIOR --- */
+    .paginacion-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-size: 12px;
+        color: #495057;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
 
-        .resizer:hover, .resizing {
-            background-color: #0d6efd;
-        }
-    </style>
+    .paginacion-controles {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .paginacion-filas {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .paginacion-select {
+        padding: 4px 8px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        background: #fff;
+        font-size: 12px;
+        color: #333;
+    }
+
+    .paginacion-botones {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .btn-pag {
+        padding: 4px 10px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        background: #f8f9fa;
+        color: #333;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .btn-pag:hover:not(:disabled) {
+        background: #e9ecef;
+    }
+
+    .btn-pag:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    /* --- MANEJADOR PARA REDIMENSIONAR COLUMNAS --- */
+    .resizer {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 5px;
+        cursor: col-resize;
+        user-select: none;
+        touch-action: none;
+    }
+
+    .resizer:hover, .resizing {
+        background-color: #0d6efd;
+    }
+</style>
+
+{% macro sin_segundos(val) -%}
+    {%- set s = (val or '') | string | trim -%}
+    {%- if s and s|length >= 16 and s[10] in [' ', 'T'] and s[13] == ':' -%}
+        {{ s[:16] | replace('T', ' ') }}
+    {%- else -%}
+        {{ s }}
+    {%- endif -%}
+{%- endmacro %}
 
 <div class="pases-page">
 
@@ -185,19 +284,14 @@
                             📤 Importar
                         </button>
                     </form>
+                    <a href="#" class="btn-exec btn-exec-dashboard" onclick="window.irFormulario('/pases/dashboard'); return false;">📈 Ver Dashboard</a>
                 </div>
 
                 <div class="actions-right" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    <input type="text" id="filtroNombre" placeholder="🔍 Proceso..." onkeyup="filtrarTabla()" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
-                    <input type="text" id="filtroDesarrollador" placeholder="💻 Desarrollador..." onkeyup="filtrarTabla()" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
-                    <input type="text" id="filtroCTI" placeholder="CTI..." onkeyup="filtrarTabla()" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
-
-                    <select id="filtroTipo" onchange="filtrarTabla()" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
-                        <option value="">TODOS</option>
-                        <option value="OPTIMIZADO">OPTIMIZADO</option>
-                        <option value="REGULAR">REGULAR</option>
-                        <option value="INCIDENCIA">INCIDENCIA</option>
-                    </select>
+                    <input type="text" id="filtroNombre" placeholder="Proceso / Descripción..." onkeyup="filtrarTabla()" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
+                    <input type="text" id="filtroDesarrollador" placeholder="Desarrollador..." onkeyup="filtrarTabla()" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
+                    <input type="text" id="filtroEstadoTickets" placeholder="Estado Tickets..." onkeyup="filtrarTabla()" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
+                    <input type="text" id="filtroTipo" placeholder="Tipo..." onkeyup="filtrarTabla()" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
                 </div>
             </div>
 
@@ -208,48 +302,95 @@
                         <tr>
                             <th onclick="ordenarTabla(0)" style="cursor: pointer;">ID </th>
                             <th onclick="ordenarTabla(1)" style="cursor: pointer;">Fecha Sistema </th>
-                            <th onclick="ordenarTabla(2)" style="cursor: pointer;">Fecha </th>
-                            <th onclick="ordenarTabla(3)" style="cursor: pointer;">Proceso </th>
-                            <th onclick="ordenarTabla(4)" style="cursor: pointer;">Nombre </th>
-                            <th onclick="ordenarTabla(5)" style="cursor: pointer;">CTI </th>
-                            <th onclick="ordenarTabla(6)" style="cursor: pointer;">Tinkuy </th>
-                            <th onclick="ordenarTabla(7)" style="cursor: pointer;">Documentacion PaP </th>
-                            <th onclick="ordenarTabla(8)" style="cursor: pointer;">ID Interno </th>
-                            <th onclick="ordenarTabla(9)" style="cursor: pointer;">Tipo </th>
-                            <th onclick="ordenarTabla(10)" style="cursor: pointer;">Desarrollador BI </th>
-                            <th onclick="ordenarTabla(11)" style="cursor: pointer;">Lider Integratel </th>
-                            <th onclick="ordenarTabla(12)" style="cursor: pointer;">Responsable PaP </th>
+                            <th onclick="ordenarTabla(2)" style="cursor: pointer;">Fecha Solicitado </th>
+                            <th onclick="ordenarTabla(3)" style="cursor: pointer;">Fecha Ejecución </th>
+                            <th onclick="ordenarTabla(4)" style="cursor: pointer;">Entorno </th>
+                            <th onclick="ordenarTabla(5)" style="cursor: pointer;">Tipo </th>
+                            <th onclick="ordenarTabla(6)" style="cursor: pointer;">Estado Tickets </th>
+                            <th onclick="ordenarTabla(7)" style="cursor: pointer;">Proceso </th>
+                            <th onclick="ordenarTabla(8)" style="cursor: pointer;">Descripción </th>
+                            <th onclick="ordenarTabla(9)" style="cursor: pointer;">CTI </th>
+                            <th onclick="ordenarTabla(10)" style="cursor: pointer;">TICERT </th>
+                            <th onclick="ordenarTabla(11)" style="cursor: pointer;">REQI </th>
+                            <th onclick="ordenarTabla(12)" style="cursor: pointer;">INCIDENCIA </th>
+                            <th onclick="ordenarTabla(13)" style="cursor: pointer;">PROI </th>
+                            <th onclick="ordenarTabla(14)" style="cursor: pointer;">Documentación </th>
+                            <th onclick="ordenarTabla(15)" style="cursor: pointer;">Estado </th>
+                            <th onclick="ordenarTabla(16)" style="cursor: pointer;">Desarrollador BI </th>
+                            <th onclick="ordenarTabla(17)" style="cursor: pointer;">Líder Integratel </th>
+                            <th onclick="ordenarTabla(18)" style="cursor: pointer;">Responsable PaP </th>
+                            <th onclick="ordenarTabla(19)" style="cursor: pointer;">Verificado </th>
                             <th style="text-align: center;">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for p in lista_pases %}
+                        {% set est_verif = p.verificado or 'Pendiente por verificar' %}
                         <tr>
                             <td>{{ p.id }}</td>
                             <td>{{ p.fecha_sistema | default('N/A', true) }}</td>
-                            <td>{{ p.fecha }}</td>
-                            <td>{{ p.proceso }}</td>
-                            <td>{{ p.name_proceso }}</td>
-                            <td>
-                                {% if p.cti and p.cti != 'DEFAULT' %}
-                                    <a href="{{ generar_url(p.cti) }}" target="_blank">{{ p.cti }}</a>
-                                {% else %}
-                                    {{ p.cti }}
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if p.tinkuy and p.tinkuy != 'DEFAULT' %}
-                                    <a href="{{ generar_url(p.tinkuy) }}" target="_blank">{{ p.tinkuy }}</a>
-                                {% else %}
-                                    {{ p.tinkuy }}
-                                {% endif %}
-                            </td>
-                            <td>{% if p.link_sharepoint %}<a href="{{ p.link_sharepoint }}" target="_blank">{{ p.documentacion }}</a>{% else %}{{ p.documentacion }}{% endif %}</td>
-                            <td>{{ p.idinterno }}</td>
+                            <td>{{ sin_segundos(p.fechasolicitado) | trim }}</td>
+                            <td>{{ sin_segundos(p.fechaejecucion) | trim }}</td>
+                            <td>{{ p.entorno }}</td>
                             <td>{{ p.tipo }}</td>
+                            <td>{{ p.estado_tickets }}</td>
+                            <td>{{ p.proceso }}</td>
+                            <td>{{ p.descripcion }}</td>
+                            <td>
+                                {% if p.CTI and p.CTI != 'DEFAULT' %}
+                                    <a href="{{ generar_url(p.CTI) }}" target="_blank">{{ p.CTI }}</a>
+                                {% else %}
+                                    {{ p.CTI }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.TICERT and p.TICERT != 'DEFAULT' %}
+                                    <a href="{{ generar_url(p.TICERT) }}" target="_blank">{{ p.TICERT }}</a>
+                                {% else %}
+                                    {{ p.TICERT }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.REQI and p.REQI != 'DEFAULT' %}
+                                    <a href="{{ generar_url(p.REQI) }}" target="_blank">{{ p.REQI }}</a>
+                                {% else %}
+                                    {{ p.REQI }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.INCIDENCIA and p.INCIDENCIA != 'DEFAULT' %}
+                                    <a href="{{ generar_url(p.INCIDENCIA) }}" target="_blank">{{ p.INCIDENCIA }}</a>
+                                {% else %}
+                                    {{ p.INCIDENCIA }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.PROI and p.PROI != 'DEFAULT' %}
+                                    <a href="{{ generar_url(p.PROI) }}" target="_blank">{{ p.PROI }}</a>
+                                {% else %}
+                                    {{ p.PROI }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% set url_doc = p.link_sharepoint or p.documentacion %}
+                                {% if url_doc %}
+                                    {% set texto_corto = url_doc[:12] ~ ('...' if url_doc|length > 12 else '') %}
+                                    <a href="{{ url_doc }}" target="_blank" title="{{ url_doc }}">{{ texto_corto }}</a>
+                                {% endif %}
+                            </td>
+                            <td>{{ p.estado }}</td>
                             <td>{{ p.desarrolladorbi }}</td>
                             <td>{{ p.liderintegratel }}</td>
                             <td>{{ p.responsablepap }}</td>
+                            <td>
+                                <select
+                                    class="select-verificado {{ 'verificado-ok' if est_verif == 'Verificado' else 'verificado-pend' }}"
+                                    onchange="window.cambiarVerificado('{{ p.id }}', this)"
+                                >
+                                    <option value="Pendiente por verificar" {% if est_verif != 'Verificado' %}selected{% endif %}>Pendiente por verificar</option>
+                                    <option value="Verificado" {% if est_verif == 'Verificado' %}selected{% endif %}>Verificado</option>
+                                </select>
+                            </td>
                             <td class="acciones">
                                 <a href="#" class="btn-edit-modern" onclick="window.irFormulario('/pases/form/{{ loop.index0 }}'); return false;">
                                     ✏️ Editar
@@ -264,16 +405,38 @@
                 </table>
             </div>
 
+            <!-- BARRA DE PAGINACIÓN -->
+            <div class="paginacion-bar">
+                <div id="infoPaginacion">Página 1 de 1 · 0 filas en total</div>
+                <div class="paginacion-controles">
+                    <div class="paginacion-filas">
+                        <span>Filas</span>
+                        <select id="tamanoPagina" class="paginacion-select" onchange="cambiarTamanoPagina()">
+                            <option value="10" selected>10</option>
+                            <option value="15">15</option>
+                            <option value="20">20</option>
+                            <option value="30">30</option>
+                            <option value="ALL">Total</option>
+                        </select>
+                    </div>
+                    <div class="paginacion-botones">
+                        <button type="button" id="btnPagPrev" class="btn-pag" onclick="cambiarPagina(-1)">&lt;</button>
+                        <button type="button" id="btnPagNext" class="btn-pag" onclick="cambiarPagina(1)">&gt;</button>
+                    </div>
+                </div>
+            </div>
+
         </div>
-
-
 
     </div>
 
 </div>
 
-<!-- SCRIPT DE FILTRO Y ORDENAMIENTO -->
+<!-- SCRIPT DE FILTRO, ORDENAMIENTO Y PAGINACIÓN -->
 <script>
+let paginaActual = 1;
+let filasCoincidentes = [];
+
 document.addEventListener("DOMContentLoaded", function () {
     filtrarTabla();
     inicializarRedimensionador();
@@ -298,27 +461,116 @@ window.irFormulario = function(url) {
 function filtrarTabla() {
     const nombre = document.getElementById("filtroNombre").value.toLowerCase().trim();
     const desarrolladorbi = document.getElementById("filtroDesarrollador").value.toLowerCase().trim();
-    const cti = document.getElementById("filtroCTI").value.toLowerCase().trim();
+    const estadoTickets = document.getElementById("filtroEstadoTickets").value.toLowerCase().trim();
     const tipo = document.getElementById("filtroTipo").value.toLowerCase().trim();
 
-    const filas = document.querySelectorAll("#tablaPases tbody tr");
+    const filas = Array.from(document.querySelectorAll("#tablaPases tbody tr"));
+    filasCoincidentes = [];
 
     filas.forEach(fila => {
-        const proceso = fila.children[3].textContent.toLowerCase();
-        const nombreProc = fila.children[4].textContent.toLowerCase();
-        const desarrolladorbiVal = fila.children[10].textContent.toLowerCase();
-        const ctiVal = fila.children[5].textContent.toLowerCase();
-        const tipoVal = fila.children[9].textContent.toLowerCase();
+        const tipoVal = fila.children[5].textContent.toLowerCase();
+        const estadoTicketsVal = fila.children[6].textContent.toLowerCase();
+        const proceso = fila.children[7].textContent.toLowerCase();
+        const descripcion = fila.children[8].textContent.toLowerCase();
+        const desarrolladorbiVal = fila.children[16].textContent.toLowerCase();
 
         let show = true;
-        if (nombre && !proceso.includes(nombre) && !nombreProc.includes(nombre)) show = false;
+        if (nombre && !proceso.includes(nombre) && !descripcion.includes(nombre)) show = false;
         if (desarrolladorbi && !desarrolladorbiVal.includes(desarrolladorbi)) show = false;
-        if (cti && !ctiVal.includes(cti)) show = false;
-        if (tipo && tipo !== "" && !tipoVal.includes(tipo)) show = false;
+        if (estadoTickets && !estadoTicketsVal.includes(estadoTickets)) show = false;
+        if (tipo && !tipoVal.includes(tipo)) show = false;
 
-        fila.style.display = show ? "" : "none";
+        if (show) {
+            filasCoincidentes.push(fila);
+        } else {
+            fila.style.display = "none";
+        }
     });
+
+    paginaActual = 1;
+    renderizarPagina();
 }
+
+function cambiarTamanoPagina() {
+    paginaActual = 1;
+    renderizarPagina();
+}
+
+function cambiarPagina(delta) {
+    const tamVal = document.getElementById("tamanoPagina").value;
+    const totalFilas = filasCoincidentes.length;
+    if (tamVal === "ALL" || totalFilas === 0) return;
+
+    const porPagina = parseInt(tamVal, 10);
+    const totalPaginas = Math.max(1, Math.ceil(totalFilas / porPagina));
+    const nuevaPagina = paginaActual + delta;
+
+    if (nuevaPagina >= 1 && nuevaPagina <= totalPaginas) {
+        paginaActual = nuevaPagina;
+        renderizarPagina();
+    }
+}
+
+function renderizarPagina() {
+    const tamVal = document.getElementById("tamanoPagina").value;
+    const totalFilas = filasCoincidentes.length;
+    const infoEl = document.getElementById("infoPaginacion");
+    const btnPrev = document.getElementById("btnPagPrev");
+    const btnNext = document.getElementById("btnPagNext");
+
+    if (tamVal === "ALL") {
+        filasCoincidentes.forEach(fila => {
+            fila.style.display = "";
+        });
+        if (infoEl) {
+            infoEl.textContent = `Página 1 de 1 · ${totalFilas} filas en total`;
+        }
+        if (btnPrev) btnPrev.disabled = true;
+        if (btnNext) btnNext.disabled = true;
+        return;
+    }
+
+    const porPagina = parseInt(tamVal, 10) || 10;
+    const totalPaginas = Math.max(1, Math.ceil(totalFilas / porPagina));
+    if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+
+    const inicio = (paginaActual - 1) * porPagina;
+    const fin = inicio + porPagina;
+
+    filasCoincidentes.forEach((fila, idx) => {
+        fila.style.display = (idx >= inicio && idx < fin) ? "" : "none";
+    });
+
+    if (infoEl) {
+        infoEl.textContent = `Página ${paginaActual} de ${totalPaginas} · ${totalFilas} filas en total`;
+    }
+    if (btnPrev) btnPrev.disabled = (paginaActual <= 1);
+    if (btnNext) btnNext.disabled = (paginaActual >= totalPaginas);
+}
+
+window.cambiarVerificado = async function(id, selectEl) {
+    const nuevoValor = selectEl.value;
+    selectEl.classList.remove("verificado-ok", "verificado-pend");
+    selectEl.classList.add(nuevoValor === "Verificado" ? "verificado-ok" : "verificado-pend");
+
+    try {
+        const response = await fetch(`/pases/verificar/${id}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "XMLHttpRequest"
+            },
+            body: JSON.stringify({ verificado: nuevoValor })
+        });
+
+        if (!response.ok) throw new Error("Error del servidor");
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.message || "No se pudo actualizar");
+    } catch (error) {
+        console.error(error);
+        alert("Error al actualizar el estado de verificación");
+    }
+};
 
 window.eliminarPase = async function(id) {
     if (!confirm(`¿Desea eliminar el pase ${id}?`)) {
@@ -349,6 +601,48 @@ window.eliminarPase = async function(id) {
 // -------------------------
 let direccionOrden = {};
 
+function obtenerTextoOrden(celda) {
+    const select = celda.querySelector("select");
+    if (select) return select.value.trim();
+    return celda.textContent.trim();
+}
+
+function parsearValorOrden(texto) {
+    const s = (texto || "").trim();
+    if (!s || s === "N/A") return { tipo: "vacio", val: "" };
+
+    // Formato DD/MM/YYYY [HH:MM[:SS]] o YYYY-MM-DD [HH:MM[:SS]]
+    const mDMY = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (mDMY) {
+        const ts = new Date(
+            Number(mDMY[3]), Number(mDMY[2]) - 1, Number(mDMY[1]),
+            Number(mDMY[4] || 0), Number(mDMY[5] || 0), Number(mDMY[6] || 0)
+        ).getTime();
+        return { tipo: "num", val: ts };
+    }
+
+    const mYMD = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (mYMD) {
+        const ts = new Date(
+            Number(mYMD[1]), Number(mYMD[2]) - 1, Number(mYMD[3]),
+            Number(mYMD[4] || 0), Number(mYMD[5] || 0), Number(mYMD[6] || 0)
+        ).getTime();
+        return { tipo: "num", val: ts };
+    }
+
+    // Códigos tipo TICERT-108896, REQI-880, INC-334560, PROI-123: ordenar por prefijo + número
+    const mTicket = s.match(/^([A-Za-z]+)[-_]?(\d+)/);
+    if (mTicket) {
+        return { tipo: "ticket", prefijo: mTicket[1].toLowerCase(), num: Number(mTicket[2]), texto: s.toLowerCase() };
+    }
+
+    if (!isNaN(s) && s !== "") {
+        return { tipo: "num", val: parseFloat(s) };
+    }
+
+    return { tipo: "str", val: s.toLowerCase() };
+}
+
 function ordenarTabla(columnaIndex) {
     const tabla = document.getElementById("tablaPases");
     const tbody = tabla.tBodies[0];
@@ -357,24 +651,33 @@ function ordenarTabla(columnaIndex) {
     // Alternar dirección de orden (ascendente / descendente)
     direccionOrden[columnaIndex] = !direccionOrden[columnaIndex];
     const esAscendente = direccionOrden[columnaIndex];
+    const dir = esAscendente ? 1 : -1;
 
     filas.sort((a, b) => {
-        let celdaA = a.children[columnaIndex].textContent.trim();
-        let celdaB = b.children[columnaIndex].textContent.trim();
+        const A = parsearValorOrden(obtenerTextoOrden(a.children[columnaIndex]));
+        const B = parsearValorOrden(obtenerTextoOrden(b.children[columnaIndex]));
 
-        // Evaluar si los valores son numéricos o texto para un ordenamiento correcto
-        let valorA = isNaN(celdaA) ? celdaA.toLowerCase() : parseFloat(celdaA);
-        let valorB = isNaN(celdaB) ? celdaB.toLowerCase() : parseFloat(celdaB);
+        if (A.tipo === "vacio" && B.tipo === "vacio") return 0;
+        if (A.tipo === "vacio") return 1;
+        if (B.tipo === "vacio") return -1;
 
-        if (valorA < valorB) return esAscendente ? -1 : 1;
-        if (valorA > valorB) return esAscendente ? 1 : -1;
-        return 0;
+        if (A.tipo === "ticket" && B.tipo === "ticket") {
+            if (A.prefijo !== B.prefijo) return A.prefijo.localeCompare(B.prefijo) * dir;
+            if (A.num !== B.num) return (A.num - B.num) * dir;
+            return A.texto.localeCompare(B.texto) * dir;
+        }
+
+        if (A.tipo === "num" && B.tipo === "num") {
+            return (A.val - B.val) * dir;
+        }
+
+        return String(A.val).localeCompare(String(B.val), "es", { numeric: true }) * dir;
     });
 
     // Reordenar las filas en el DOM
     filas.forEach(fila => tbody.appendChild(fila));
     
-    // Reaplicar filtros después de ordenar por si hay búsquedas activas
+    // Reaplicar filtros y paginación después de ordenar
     filtrarTabla();
 }
 
@@ -418,3 +721,4 @@ function inicializarRedimensionador() {
 }
 </script>
 {% endblock %}
+
