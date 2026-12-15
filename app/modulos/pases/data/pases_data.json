@@ -1,7 +1,7 @@
 [
     {
         "id": "PaseReg-000001",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "07/12/2026 16:08",
         "fechaejecucion": "07/12/2026 16:15",
         "entorno": "regulatorio",
@@ -24,7 +24,7 @@
     },
     {
         "id": "PaseReg-000002",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "02/12/2026 17:52",
         "fechaejecucion": "02/12/2026 18:18",
         "entorno": "regulatorio",
@@ -47,17 +47,17 @@
     },
     {
         "id": "PaseReg-000003",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "02/12/2026 16:21",
         "fechaejecucion": "02/12/2026 16:45",
         "entorno": "regulatorio",
         "tipo": "Regular",
-        "estado_tickets": "Incompleto",
+        "estado_tickets": "Regularizado",
         "proceso": "Extracción Móvil de Abonado SMS",
         "descripcion": "Impacto Accesorios",
-        "CTI": "",
-        "TICERT": "",
-        "REQI": "",
+        "CTI": "CTI-14736",
+        "TICERT": "TICERT-110213",
+        "REQI": "REQI-880",
         "INCIDENCIA": "",
         "PROI": "",
         "documentacion": "https://integratelcorp.sharepoint.com/:f:/r/sites/Peru/Operaci%C3%B3n-CalidaddelDato/Documentos%20compartidos/01_Operaciones_PaP/02.%20REGULATORIO/Extracci%C3%B3n%20M%C3%B3vil%20de%20Abonado%20SMS/20261202-MBDR-000-Impacto_Accesorios?d=w4d58def880a4435e89677a37f8a7078f&csf=1&web=1&e=ZI36qS",
@@ -70,7 +70,7 @@
     },
     {
         "id": "PaseReg-000004",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "02/12/2026 12:02",
         "fechaejecucion": "02/12/2026 12:35",
         "entorno": "regulatorio",
@@ -93,7 +93,7 @@
     },
     {
         "id": "PaseReg-000005",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "24/11/2026 18:40",
         "fechaejecucion": "25/11/2026 09:24",
         "entorno": "regulatorio",
@@ -116,7 +116,7 @@
     },
     {
         "id": "PaseReg-000006",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "24/11/2026 15:16",
         "fechaejecucion": "24/11/2026 15:28",
         "entorno": "ingenieria",
@@ -139,21 +139,21 @@
     },
     {
         "id": "PaseReg-000007",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "24/11/2026 14:51",
         "fechaejecucion": "24/11/2026 14:56",
         "entorno": "regulatorio",
         "tipo": "Regular",
-        "estado_tickets": "Incompleto",
+        "estado_tickets": "Regularizado",
         "proceso": "Reporte UPS",
         "descripcion": "Actualizacion de visualizacion a decimales en tablas de criterio",
-        "CTI": "",
-        "TICERT": "",
+        "CTI": "CTI-14561",
+        "TICERT": "TICERT-109493",
         "REQI": "REQI-880",
         "INCIDENCIA": "",
         "PROI": "",
-        "documentacion": "https://integratelcorp.sharepoint.com/sites/Peru/Operaci%C3%B3n-CalidaddelDato/Documentos%20compartidos/Forms/AllItems.aspx?id=%2Fsites%2FPeru%2FOperaci%C3%B3n%2DCalidaddelDato%2FDocumentos%20compartidos%2F01%5FOperaciones%5FPaP%2F02%2E%20REGULATORIO%2FReporte%20UPS%2F20261124%2DCTI%2DXXXXX%2DREPORTE%20UPS&viewid=976ad717%2D69fc%2D4570%2D8a9c%2D7c8a3a3061a2&d=w77e7ae3d81d04cab8a6b4f7522d826d4&csf=1&or=PPT%2DWEB%2EBODY%2ENT&ct=1791820283262&CID=eb98db6c%2D50e0%2D4560%2D8a82%2D8cfd14479748&FolderCTID=0x0120004CE9522A731D564E8692CF8DCE63274C",
-        "link_sharepoint": "https://integratelcorp.sharepoint.com/sites/Peru/Operaci%C3%B3n-CalidaddelDato/Documentos%20compartidos/Forms/AllItems.aspx?id=%2Fsites%2FPeru%2FOperaci%C3%B3n%2DCalidaddelDato%2FDocumentos%20compartidos%2F01%5FOperaciones%5FPaP%2F02%2E%20REGULATORIO%2FReporte%20UPS%2F20261124%2DCTI%2DXXXXX%2DREPORTE%20UPS&viewid=976ad717%2D69fc%2D4570%2D8a9c%2D7c8a3a3061a2&d=w77e7ae3d81d04cab8a6b4f7522d826d4&csf=1&or=PPT%2DWEB%2EBODY%2ENT&ct=1791820283262&CID=eb98db6c%2D50e0%2D4560%2D8a82%2D8cfd14479748&FolderCTID=0x0120004CE9522A731D564E8692CF8DCE63274C",
+        "documentacion": "https://integratelcorp.sharepoint.com/:f:/r/sites/Peru/Operaci%C3%B3n-CalidaddelDato/Documentos%20compartidos/Forms/AllItems.aspx?id=%2Fsites%2FPeru%2FOperaci%C3%B3n%2DCalidaddelDato%2FDocumentos%20compartidos%2F01%5FOperaciones%5FPaP%2F02%2E%20REGULATORIO%2FReporte%20UPS%2F20261124%2DCTI%2D14561%2DREPORTE%20UPS&p=true&share=cgq5FyjibNrbTqZlsIZk1plMEgUDH3%5FB54d9c8BxENeF1cQXyw",
+        "link_sharepoint": "https://integratelcorp.sharepoint.com/:f:/r/sites/Peru/Operaci%C3%B3n-CalidaddelDato/Documentos%20compartidos/Forms/AllItems.aspx?id=%2Fsites%2FPeru%2FOperaci%C3%B3n%2DCalidaddelDato%2FDocumentos%20compartidos%2F01%5FOperaciones%5FPaP%2F02%2E%20REGULATORIO%2FReporte%20UPS%2F20261124%2DCTI%2D14561%2DREPORTE%20UPS&p=true&share=cgq5FyjibNrbTqZlsIZk1plMEgUDH3%5FB54d9c8BxENeF1cQXyw",
         "estado": "Ejecutado",
         "desarrolladorbi": "cmirandav",
         "liderintegratel": "kmejiava",
@@ -162,7 +162,7 @@
     },
     {
         "id": "PaseReg-000008",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "23/11/2026 18:06",
         "fechaejecucion": "23/11/2026 18:11",
         "entorno": "regulatorio",
@@ -185,7 +185,7 @@
     },
     {
         "id": "PaseReg-000009",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "23/11/2026 13:42",
         "fechaejecucion": "23/11/2026 16:37",
         "entorno": "ingenieria",
@@ -208,7 +208,7 @@
     },
     {
         "id": "PaseReg-000010",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "17/11/2026 19:48",
         "fechaejecucion": "17/11/2026 19:50",
         "entorno": "ingenieria",
@@ -231,7 +231,7 @@
     },
     {
         "id": "PaseReg-000011",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "17/11/2026 17:33",
         "fechaejecucion": "17/11/2026 18:09",
         "entorno": "ingenieria",
@@ -254,7 +254,7 @@
     },
     {
         "id": "PaseReg-000012",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "09/11/2026 19:33",
         "fechaejecucion": "09/11/2026 19:34",
         "entorno": "ingenieria",
@@ -277,7 +277,7 @@
     },
     {
         "id": "PaseReg-000013",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "09/11/2026 16:46",
         "fechaejecucion": "09/11/2026 18:23",
         "entorno": "ingenieria",
@@ -300,7 +300,7 @@
     },
     {
         "id": "PaseReg-000014",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "02/11/2026 16:33",
         "fechaejecucion": "02/11/2026 18:21",
         "entorno": "ingenieria",
@@ -323,7 +323,7 @@
     },
     {
         "id": "PaseReg-000015",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "28/10/2026 14:53",
         "fechaejecucion": "28/10/2026 15:09",
         "entorno": "ingenieria",
@@ -346,7 +346,7 @@
     },
     {
         "id": "PaseReg-000016",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "19/10/2026 17:46",
         "fechaejecucion": "19/10/2026 18:36",
         "entorno": "regulatorio",
@@ -369,7 +369,7 @@
     },
     {
         "id": "PaseReg-000017",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "12/10/2026 09:18",
         "fechaejecucion": "12/10/2026 16:49",
         "entorno": "regulatorio",
@@ -392,7 +392,7 @@
     },
     {
         "id": "PaseReg-000018",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "05/10/2026 17:23",
         "fechaejecucion": "05/10/2026 17:25",
         "entorno": "ingenieria",
@@ -415,7 +415,7 @@
     },
     {
         "id": "PaseReg-000019",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "28/09/2026 16:53",
         "fechaejecucion": "28/09/2026 18:22",
         "entorno": "ingenieria",
@@ -438,7 +438,7 @@
     },
     {
         "id": "PaseReg-000020",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "24/09/2026 17:15",
         "fechaejecucion": "05/10/2026 16:42",
         "entorno": "regulatorio",
@@ -461,7 +461,7 @@
     },
     {
         "id": "PaseReg-000021",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "18/09/2026 13:31",
         "fechaejecucion": "18/09/2026 13:40",
         "entorno": "ingenieria",
@@ -484,7 +484,7 @@
     },
     {
         "id": "PaseReg-000022",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "15/09/2026 19:21",
         "fechaejecucion": "15/09/2026 19:32",
         "entorno": "ingenieria",
@@ -507,7 +507,7 @@
     },
     {
         "id": "PaseReg-000023",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "12/09/2026 10:00",
         "fechaejecucion": "12/09/2026 10:22",
         "entorno": "ingenieria",
@@ -530,7 +530,7 @@
     },
     {
         "id": "PaseReg-000024",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "10/09/2026 16:26",
         "fechaejecucion": "10/09/2026 16:27",
         "entorno": "ingenieria",
@@ -553,7 +553,7 @@
     },
     {
         "id": "PaseReg-000025",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "10/09/2026 16:23",
         "fechaejecucion": "10/09/2026 16:24",
         "entorno": "ingenieria",
@@ -576,7 +576,7 @@
     },
     {
         "id": "PaseReg-000026",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "10/09/2026 15:34",
         "fechaejecucion": "10/09/2026 15:36",
         "entorno": "ingenieria",
@@ -599,7 +599,7 @@
     },
     {
         "id": "PaseReg-000027",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "10/09/2026 12:24",
         "fechaejecucion": "10/09/2026 12:35",
         "entorno": "ingenieria",
@@ -622,7 +622,7 @@
     },
     {
         "id": "PaseReg-000028",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "10/09/2026 10:18",
         "fechaejecucion": "10/09/2026 11:15",
         "entorno": "ingenieria",
@@ -645,7 +645,7 @@
     },
     {
         "id": "PaseReg-000029",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "10/09/2026 10:18",
         "fechaejecucion": "10/09/2026 11:12",
         "entorno": "ingenieria",
@@ -668,7 +668,7 @@
     },
     {
         "id": "PaseReg-000030",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "10/09/2026 10:17",
         "fechaejecucion": "10/09/2026 11:06",
         "entorno": "ingenieria",
@@ -691,7 +691,7 @@
     },
     {
         "id": "PaseReg-000031",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "09/09/2026 21:28",
         "fechaejecucion": "",
         "entorno": "regulatorio",
@@ -714,7 +714,7 @@
     },
     {
         "id": "PaseReg-000032",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "01/09/2026 10:39",
         "fechaejecucion": "",
         "entorno": "regulatorio",
@@ -737,7 +737,7 @@
     },
     {
         "id": "PaseReg-000033",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "26/08/2026 10:32",
         "fechaejecucion": "26/08/2026 10:50",
         "entorno": "ingenieria",
@@ -760,7 +760,7 @@
     },
     {
         "id": "PaseReg-000034",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "25/08/2026 10:01",
         "fechaejecucion": "25/08/2026 10:05",
         "entorno": "ingenieria",
@@ -783,7 +783,7 @@
     },
     {
         "id": "PaseReg-000035",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "24/08/2026 12:16",
         "fechaejecucion": "24/08/2026 12:25",
         "entorno": "ingenieria",
@@ -806,7 +806,7 @@
     },
     {
         "id": "PaseReg-000036",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "24/08/2026 11:00",
         "fechaejecucion": "24/08/2026 11:19",
         "entorno": "ingenieria",
@@ -829,7 +829,7 @@
     },
     {
         "id": "PaseReg-000037",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "19/08/2026 16:44",
         "fechaejecucion": "19/08/2026 16:56",
         "entorno": "ingenieria",
@@ -852,7 +852,7 @@
     },
     {
         "id": "PaseReg-000038",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "19/08/2026 10:09",
         "fechaejecucion": "19/08/2026 11:03",
         "entorno": "ingenieria",
@@ -875,7 +875,7 @@
     },
     {
         "id": "PaseReg-000039",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "18/08/2026 13:23",
         "fechaejecucion": "18/08/2026 15:46",
         "entorno": "ingenieria",
@@ -898,7 +898,7 @@
     },
     {
         "id": "PaseReg-000040",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "18/08/2026 11:24",
         "fechaejecucion": "18/08/2026 11:24",
         "entorno": "ingenieria",
@@ -921,7 +921,7 @@
     },
     {
         "id": "PaseReg-000041",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "18/08/2026 11:16",
         "fechaejecucion": "",
         "entorno": "regulatorio",
@@ -944,7 +944,7 @@
     },
     {
         "id": "PaseReg-000042",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "18/08/2026 10:57",
         "fechaejecucion": "18/08/2026 12:16",
         "entorno": "ingenieria",
@@ -967,7 +967,7 @@
     },
     {
         "id": "PaseReg-000043",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "18/08/2026 10:12",
         "fechaejecucion": "18/08/2026 10:13",
         "entorno": "ingenieria",
@@ -990,7 +990,7 @@
     },
     {
         "id": "PaseReg-000044",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "17/08/2026 11:28",
         "fechaejecucion": "17/08/2026 11:38",
         "entorno": "ingenieria",
@@ -1013,7 +1013,7 @@
     },
     {
         "id": "PaseReg-000045",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "17/08/2026 10:44",
         "fechaejecucion": "17/08/2026 10:45",
         "entorno": "ingenieria",
@@ -1036,7 +1036,7 @@
     },
     {
         "id": "PaseReg-000046",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "17/08/2026 09:16",
         "fechaejecucion": "17/08/2026 09:41",
         "entorno": "ingenieria",
@@ -1059,7 +1059,7 @@
     },
     {
         "id": "PaseReg-000047",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "16/08/2026 18:43",
         "fechaejecucion": "17/08/2026 09:38",
         "entorno": "ingenieria",
@@ -1082,7 +1082,7 @@
     },
     {
         "id": "PaseReg-000048",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "15/08/2026 15:51",
         "fechaejecucion": "18/08/2026 10:48",
         "entorno": "ingenieria",
@@ -1105,7 +1105,7 @@
     },
     {
         "id": "PaseReg-000049",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "12/08/2026 16:59",
         "fechaejecucion": "12/08/2026 17:00",
         "entorno": "regulatorio",
@@ -1128,7 +1128,7 @@
     },
     {
         "id": "PaseReg-000050",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "11/08/2026 09:40",
         "fechaejecucion": "11/08/2026 09:52",
         "entorno": "regulatorio",
@@ -1151,7 +1151,7 @@
     },
     {
         "id": "PaseReg-000051",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "10/08/2026 17:41",
         "fechaejecucion": "10/08/2026 18:03",
         "entorno": "regulatorio",
@@ -1174,7 +1174,7 @@
     },
     {
         "id": "PaseReg-000052",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "17/07/2026 14:57",
         "fechaejecucion": "17/07/2026 15:30",
         "entorno": "regulatorio",
@@ -1197,7 +1197,7 @@
     },
     {
         "id": "PaseReg-000053",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "15/07/2026 15:01",
         "fechaejecucion": "15/07/2026 17:00",
         "entorno": "ingenieria",
@@ -1220,7 +1220,7 @@
     },
     {
         "id": "PaseReg-000054",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "13/07/2026 16:22",
         "fechaejecucion": "16/07/2026 12:03",
         "entorno": "ingenieria",
@@ -1243,7 +1243,7 @@
     },
     {
         "id": "PaseReg-000055",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "13/07/2026 16:16",
         "fechaejecucion": "16/07/2026 12:03",
         "entorno": "ingenieria",
@@ -1266,7 +1266,7 @@
     },
     {
         "id": "PaseReg-000056",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "09/07/2026 15:21",
         "fechaejecucion": "09/07/2026 15:26",
         "entorno": "ingenieria",
@@ -1289,7 +1289,7 @@
     },
     {
         "id": "PaseReg-000057",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "02/07/2026 14:41",
         "fechaejecucion": "02/07/2026 15:03",
         "entorno": "ingenieria",
@@ -1312,7 +1312,7 @@
     },
     {
         "id": "PaseReg-000058",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "17/06/2026 18:45",
         "fechaejecucion": "17/06/2026 19:20",
         "entorno": "regulatorio",
@@ -1335,7 +1335,7 @@
     },
     {
         "id": "PaseReg-000059",
-        "fecha_sistema": "2026-12-11 09:56:02",
+        "fecha_sistema": "2026-12-15 17:31:58",
         "fechasolicitado": "17/06/2026 17:51",
         "fechaejecucion": "17/06/2026 19:14",
         "entorno": "regulatorio",
@@ -1348,12 +1348,35 @@
         "REQI": "REQI-449",
         "INCIDENCIA": "",
         "PROI": "",
-        "documentacion": "https://bit.ly/4z3u01W",
-        "link_sharepoint": "https://bit.ly/4z3u01W",
+        "documentacion": "https://integratelcorp.sharepoint.com/sites/Peru/Operaci%c3%b3n-CalidaddelDato/Documentos%20compartidos/Forms/AllItems.aspx?id=%2Fsites%2FPeru%2FOperaci%C3%B3n%2DCalidaddelDato%2FDocumentos%20compartidos%2F01%5FOperaciones%5FPaP%2F02%2E%20REGULATORIO%2FNRIP%2DReportes%20Peri%C3%B3dicos%2F20260617%2DCTI%2D10331%2DACTUALIZACI%C3%93N%20PLANTA%20HISPAM&viewid=976ad717%2D69fc%2D4570%2D8a9c%2D7c8a3a3061a2&d=wda00fbd302ba418884e82eb21477e5a8&csf=1&CID=6422b7cc%2D19f7%2D44b4%2D820a%2D2e8d8a5bc4a3&FolderCTID=0x0120004CE9522A731D564E8692CF8DCE63274C&share=cgqy8peVSbYISIcAIRPks%5FXHEgUDzqDELZMZWpLIEoPbGbNtlA",
+        "link_sharepoint": "https://integratelcorp.sharepoint.com/sites/Peru/Operaci%c3%b3n-CalidaddelDato/Documentos%20compartidos/Forms/AllItems.aspx?id=%2Fsites%2FPeru%2FOperaci%C3%B3n%2DCalidaddelDato%2FDocumentos%20compartidos%2F01%5FOperaciones%5FPaP%2F02%2E%20REGULATORIO%2FNRIP%2DReportes%20Peri%C3%B3dicos%2F20260617%2DCTI%2D10331%2DACTUALIZACI%C3%93N%20PLANTA%20HISPAM&viewid=976ad717%2D69fc%2D4570%2D8a9c%2D7c8a3a3061a2&d=wda00fbd302ba418884e82eb21477e5a8&csf=1&CID=6422b7cc%2D19f7%2D44b4%2D820a%2D2e8d8a5bc4a3&FolderCTID=0x0120004CE9522A731D564E8692CF8DCE63274C&share=cgqy8peVSbYISIcAIRPks%5FXHEgUDzqDELZMZWpLIEoPbGbNtlA",
         "estado": "Ejecutado",
         "desarrolladorbi": "kmejiava",
         "liderintegratel": "avillacortal",
         "responsablepap": "",
+        "verificado": "Pendiente por verificar"
+    },
+    {
+        "id": "PaseReg-000060",
+        "fecha_sistema": "2026-12-15 17:31:58",
+        "fechasolicitado": "02/12/2026 12:14",
+        "fechaejecucion": "10/12/2026 13:34",
+        "entorno": "regulatorio",
+        "tipo": "Regular",
+        "estado_tickets": "Incompleto",
+        "proceso": "Renteseg-F2 Registro de Abonados (Trimestral)",
+        "descripcion": "Modificación del procedimiento, se retira las precedencias de los datos personales del abonado.",
+        "CTI": "CTI-14559",
+        "TICERT": "",
+        "REQI": "REQI-880",
+        "INCIDENCIA": "",
+        "PROI": "",
+        "documentacion": "https://integratelcorp.sharepoint.com/:f:/r/sites/Peru/Operaci%C3%B3n-CalidaddelDato/Documentos%20compartidos/01_Operaciones_PaP/02.%20REGULATORIO/Renteseg-F2%20Registro%20de%20Abonados%20(Trimestral)/20261130-CTI-14559-RENTESEG%20Reportes%20Contingentes%20F2%20-%20Retiro%20de%20precedencia?d=w3ab5bf56fdf34c2a89351f463e1302fc&csf=1&web=1&e=1bOwpJ",
+        "link_sharepoint": "https://integratelcorp.sharepoint.com/:f:/r/sites/Peru/Operaci%C3%B3n-CalidaddelDato/Documentos%20compartidos/01_Operaciones_PaP/02.%20REGULATORIO/Renteseg-F2%20Registro%20de%20Abonados%20(Trimestral)/20261130-CTI-14559-RENTESEG%20Reportes%20Contingentes%20F2%20-%20Retiro%20de%20precedencia?d=w3ab5bf56fdf34c2a89351f463e1302fc&csf=1&web=1&e=1bOwpJ",
+        "estado": "Ejecutado",
+        "desarrolladorbi": "hlazosaa",
+        "liderintegratel": "bgonzalesh",
+        "responsablepap": "bgonzalesh",
         "verificado": "Pendiente por verificar"
     }
 ]
