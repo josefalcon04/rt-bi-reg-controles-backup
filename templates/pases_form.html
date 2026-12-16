@@ -291,7 +291,7 @@
                             <option value="" disabled selected>-- Carga procesos_pap.xlsx --</option>
                             {% endif %}
                         </select>
-                        <span id="procesoStatus" class="proceso-status">Pendiente cargar procesos_pap.xlsx</span>
+                        <span id="procesoStatus" class="proceso-status">Pendiente cargar procesos_pap.xlsx (pases/data/excels)</span>
                     </div>
 
                     <div class="field">
@@ -444,12 +444,18 @@
 
 </div>
 
-<!-- Librería SheetJS para leer el Excel directamente en el navegador sin enviarlo al backend -->
+<!-- Librería SheetJS para leer el Excel en el navegador como respaldo visual inmediato -->
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
 <script>
 const STORAGE_PROCESOS_PAP_KEY = "procesos_pap_excel_cache_v1";
 const STORAGE_DESPLIEGUE_PASES_KEY = "despliegue_datos_pases_excel_cache_v3";
+
+const DATOS_SERVIDOR_INICIAL = {
+    procesos: {{ (lista_procesos or []) | tojson | safe }},
+    tieneProcesosArchivo: {{ (tiene_procesos_archivo or false) | tojson | safe }},
+    despliegue: {{ (despliegue_inicial or {}) | tojson | safe }}
+};
 
 function compararTextoAsc(a, b) {
     const sa = String(a || "").trim();
@@ -477,7 +483,7 @@ function asegurarLibreriaXLSX(callback) {
     script.setAttribute("data-sheetjs-loader", "1");
     script.onload = callback;
     script.onerror = function() {
-        alert("No se pudo cargar la librería de lectura de Excel en el navegador.");
+        console.warn("No se pudo cargar SheetJS desde CDN; se usará el procesamiento del servidor.");
     };
     document.head.appendChild(script);
 }
@@ -528,6 +534,7 @@ function poblarComboProcesos(listaProcesos, fuenteTexto) {
 }
 
 function procesarArchivoProcesos(file) {
+    if (typeof window.XLSX === "undefined") return;
     const reader = new FileReader();
     reader.onload = function(e) {
         try {
@@ -542,7 +549,6 @@ function procesarArchivoProcesos(file) {
             const rows = window.XLSX.utils.sheet_to_json(worksheet, { defval: "" });
 
             if (!rows.length) {
-                alert("El archivo Excel no contiene registros.");
                 return;
             }
 
@@ -565,7 +571,6 @@ function procesarArchivoProcesos(file) {
             ).sort(compararTextoAsc);
 
             if (!procesosExtraidos.length) {
-                alert("No se encontraron valores en la columna de procesos.");
                 return;
             }
 
@@ -581,21 +586,51 @@ function procesarArchivoProcesos(file) {
             }
         } catch (err) {
             console.error("Error leyendo Excel en navegador:", err);
-            alert("Error al leer el archivo Excel.");
         }
     };
 
     reader.readAsArrayBuffer(file);
 }
 
+function guardarProcesosEnServidor(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    fetch("/pases/excel/procesos", {
+        method: "POST",
+        body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data && data.ok) {
+            if (Array.isArray(data.procesos) && data.procesos.length) {
+                poblarComboProcesos(data.procesos, `Guardado en data/excels (${file.name})`);
+                try {
+                    localStorage.setItem(STORAGE_PROCESOS_PAP_KEY, JSON.stringify({
+                        fileName: file.name,
+                        procesos: data.procesos
+                    }));
+                } catch (e) {}
+            }
+        } else {
+            alert(data.message || "No se pudo guardar procesos_pap.xlsx en pases/data/excels.");
+        }
+    })
+    .catch(err => {
+        console.error("Error subiendo procesos_pap.xlsx al servidor:", err);
+        alert("Error de red al guardar procesos_pap.xlsx en pases/data/excels.");
+    });
+}
+
 window.cargarProcesosDesdeExcel = function(inputEl) {
     const file = inputEl && inputEl.files && inputEl.files[0];
     if (!file) return;
 
+    guardarProcesosEnServidor(file);
     asegurarLibreriaXLSX(function() {
         procesarArchivoProcesos(file);
-        inputEl.value = "";
     });
+    inputEl.value = "";
 };
 
 function poblarComboDesdePestana(selectId, statusId, listaValores, fuenteTexto) {
@@ -700,6 +735,7 @@ function aplicarDatosDespliegue(datosDespliegue, fileName) {
 }
 
 function procesarArchivoDespliegue(file) {
+    if (typeof window.XLSX === "undefined") return;
     const reader = new FileReader();
     reader.onload = function(e) {
         try {
@@ -711,7 +747,6 @@ function procesarArchivoDespliegue(file) {
             const responsablePap = extraerPrimeraColumnaDeHoja(workbook, "responsable_pap");
 
             if (!solicitadoresBi.length && !liderItg.length && !responsablePap.length) {
-                alert("No se encontraron datos en la primera columna de las pestañas solicitadores_bi, lider_itg o responsable_pap.");
                 return;
             }
 
@@ -731,21 +766,52 @@ function procesarArchivoDespliegue(file) {
             }
         } catch (err) {
             console.error("Error leyendo despliegue_datos_pases.xlsx en navegador:", err);
-            alert("Error al leer despliegue_datos_pases.xlsx.");
         }
     };
 
     reader.readAsArrayBuffer(file);
 }
 
+function guardarDespliegueEnServidor(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    fetch("/pases/excel/despliegue", {
+        method: "POST",
+        body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data && data.ok) {
+            const payload = {
+                fileName: file.name,
+                solicitadores_bi: data.solicitadores_bi || [],
+                lider_itg: data.lider_itg || [],
+                responsable_pap: data.responsable_pap || []
+            };
+            aplicarDatosDespliegue(payload, `data/excels · ${file.name}`);
+            try {
+                localStorage.setItem(STORAGE_DESPLIEGUE_PASES_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        } else {
+            alert(data.message || "No se pudo guardar despliegue_datos_pases.xlsx en pases/data/excels.");
+        }
+    })
+    .catch(err => {
+        console.error("Error subiendo despliegue_datos_pases.xlsx al servidor:", err);
+        alert("Error de red al guardar despliegue_datos_pases.xlsx en pases/data/excels.");
+    });
+}
+
 window.cargarDespliegueDesdeExcel = function(inputEl) {
     const file = inputEl && inputEl.files && inputEl.files[0];
     if (!file) return;
 
+    guardarDespliegueEnServidor(file);
     asegurarLibreriaXLSX(function() {
         procesarArchivoDespliegue(file);
-        inputEl.value = "";
     });
+    inputEl.value = "";
 };
 
 // -------------------------
@@ -908,8 +974,20 @@ function inicializarEventosReglasTickets() {
     actualizarReglasTicketsUI();
 }
 
-// Restaura procesos y datos de despliegue previamente cargados en este navegador si existen
+function aplicarDatosInicialesServidor() {
+    if (DATOS_SERVIDOR_INICIAL.tieneProcesosArchivo && Array.isArray(DATOS_SERVIDOR_INICIAL.procesos) && DATOS_SERVIDOR_INICIAL.procesos.length) {
+        poblarComboProcesos([...DATOS_SERVIDOR_INICIAL.procesos].sort(compararTextoAsc), "Desde data/excels/procesos_pap.xlsx");
+    }
+    const desp = DATOS_SERVIDOR_INICIAL.despliegue;
+    if (desp && desp.tiene_archivo) {
+        aplicarDatosDespliegue(desp, "data/excels/despliegue_datos_pases.xlsx");
+    }
+}
+
+// Restaura procesos y datos de despliegue previamente cargados en este navegador o guardados en data/excels
 function restaurarCaches() {
+    aplicarDatosInicialesServidor();
+
     try {
         const rawProc = localStorage.getItem(STORAGE_PROCESOS_PAP_KEY);
         if (rawProc) {

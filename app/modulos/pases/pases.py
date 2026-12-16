@@ -18,11 +18,13 @@ pases_bp = Blueprint('pases', __name__)
 # -------------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, 'data')
+EXCELS_DIR = os.path.join(DATA_DIR, 'excels')
 DATA_FILE = os.path.join(DATA_DIR, 'pases_data.json')
-DESPLIEGUE_EXCEL = os.path.join(BASE_DIR, 'despliegue_datos_pases.xlsx')
+DESPLIEGUE_EXCEL = os.path.join(EXCELS_DIR, 'despliegue_datos_pases.xlsx')
+PROCESOS_EXCEL = os.path.join(EXCELS_DIR, 'procesos_pap.xlsx')
 
-if not os.path.exists(DATA_DIR):
-    os.makedirs(DATA_DIR)
+os.makedirs(EXCELS_DIR, exist_ok=True)
+os.makedirs(EXCELS_DIR, exist_ok=True)
 
 COLUMNAS_ORDENADAS = [
     'id', 'fecha_sistema', 'fechasolicitado', 'fechaejecucion',
@@ -49,19 +51,51 @@ def generar_nuevo_id(lista_pases):
     return f"PaseReg-{max_id + 1:06d}"
 
 
-def cargar_datos():
+def _leer_payload_json():
     if not os.path.exists(DATA_FILE):
-        return []
+        return {"pases": [], "maestros_excel": {}}
     try:
         with open(DATA_FILE, 'r', encoding='utf-8') as f:
-            return json.load(f)
-    except:
-        return []
+            raw = json.load(f)
+        if isinstance(raw, list):
+            return {"pases": raw, "maestros_excel": {}}
+        if isinstance(raw, dict):
+            pases = raw.get("pases")
+            if not isinstance(pases, list):
+                pases = []
+            maestros = raw.get("maestros_excel")
+            if not isinstance(maestros, dict):
+                maestros = {}
+            return {"pases": pases, "maestros_excel": maestros}
+    except Exception as e:
+        print("Error leyendo pases_data.json:", e)
+    return {"pases": [], "maestros_excel": {}}
+
+
+def cargar_datos():
+    return _leer_payload_json()["pases"]
+
+
+def cargar_maestros_json():
+    return _leer_payload_json()["maestros_excel"]
+
+
+def guardar_maestros_json(maestros_actualizados):
+    payload = _leer_payload_json()
+    maestros = dict(payload.get("maestros_excel") or {})
+    maestros.update(maestros_actualizados or {})
+    payload["maestros_excel"] = maestros
+    os.makedirs(EXCELS_DIR, exist_ok=True)
+    with open(DATA_FILE, 'w', encoding='utf-8') as f:
+        json.dump(payload, f, indent=4, ensure_ascii=False)
 
 
 def guardar_datos(datos):
+    payload = _leer_payload_json()
+    payload["pases"] = datos
+    os.makedirs(EXCELS_DIR, exist_ok=True)
     with open(DATA_FILE, 'w', encoding='utf-8') as f:
-        json.dump(datos, f, indent=4, ensure_ascii=False)
+        json.dump(payload, f, indent=4, ensure_ascii=False)
 
 
 def formatear_fecha_hora(valor):
@@ -177,9 +211,9 @@ def cargar_mapas_despliegue(ruta_excel=DESPLIEGUE_EXCEL):
     return mapas
 
 
-def cargar_procesos_despliegue(ruta_excel=DESPLIEGUE_EXCEL):
+def _extraer_procesos_desde_archivo(ruta_excel):
     procesos = []
-    if not os.path.exists(ruta_excel):
+    if not ruta_excel or not os.path.exists(ruta_excel):
         return procesos
 
     try:
@@ -189,27 +223,78 @@ def cargar_procesos_despliegue(ruta_excel=DESPLIEGUE_EXCEL):
             if h.strip().lower() in ["procesos", "proceso", "maestro_procesos"]:
                 hoja_proc = h
                 break
+        if not hoja_proc and xls.sheet_names:
+            hoja_proc = xls.sheet_names[0]
 
         if hoja_proc:
             df_p = pd.read_excel(xls, sheet_name=hoja_proc)
             df_p.columns = [str(c).strip() for c in df_p.columns]
+            if len(df_p.columns) == 0:
+                return procesos
             cols_lower = {c.lower(): c for c in df_p.columns}
             col_nombre = (
                 cols_lower.get("proceso")
+                or cols_lower.get("procesos")
                 or cols_lower.get("nombre_proceso")
                 or cols_lower.get("nombre")
                 or df_p.columns[0]
             )
+            col_activo = cols_lower.get("activo")
             vistos = set()
             for _, r in df_p.iterrows():
-                val = _clean_val(r.get(col_nombre))
+                if col_activo:
+                    val_act = _clean_val(r.get(col_activo)).lower()
+                    if val_act and val_act not in ["sí", "si", "true", "1"]:
+                        continue
+                val = " ".join(_clean_val(r.get(col_nombre)).split())
                 if val and val.lower() not in vistos:
                     vistos.add(val.lower())
                     procesos.append(val)
     except Exception as e:
-        print("Error cargando procesos desde despliegue_datos_pases.xlsx:", e)
+        print("Error cargando procesos desde Excel:", ruta_excel, e)
 
     return procesos
+
+
+def _extraer_primera_columna_hoja(ruta_excel, nombre_pestana):
+    valores = []
+    if not ruta_excel or not os.path.exists(ruta_excel):
+        return valores
+    try:
+        xls = pd.ExcelFile(ruta_excel, engine='openpyxl')
+        hoja_match = None
+        for s in xls.sheet_names:
+            if s.strip().lower() == str(nombre_pestana).strip().lower():
+                hoja_match = s
+                break
+        if not hoja_match:
+            return valores
+        df_h = pd.read_excel(xls, sheet_name=hoja_match)
+        df_h.columns = [str(c).strip() for c in df_h.columns]
+        if len(df_h.columns) == 0:
+            return valores
+        primera_col = df_h.columns[0]
+        vistos = set()
+        for _, r in df_h.iterrows():
+            val = " ".join(_clean_val(r.get(primera_col)).split())
+            if val and val.lower() not in vistos:
+                vistos.add(val.lower())
+                valores.append(val)
+    except Exception as e:
+        print(f"Error leyendo pestaña {nombre_pestana} en {ruta_excel}:", e)
+    return valores
+
+
+def cargar_procesos_despliegue(ruta_excel=None):
+    if ruta_excel:
+        procs = _extraer_procesos_desde_archivo(ruta_excel)
+        if procs:
+            return procs
+    if os.path.exists(PROCESOS_EXCEL):
+        procs = _extraer_procesos_desde_archivo(PROCESOS_EXCEL)
+        if procs:
+            return procs
+    return _extraer_procesos_desde_archivo(DESPLIEGUE_EXCEL)
 
 
 def traducir_por_nombre(valor, mapa):
@@ -338,12 +423,28 @@ def ver_dashboard_pases():
 def abrir_formulario(index):
     lista_pases = cargar_datos()
     pase = lista_pases[index] if 0 <= index < len(lista_pases) else None
-    lista_procesos = cargar_procesos_despliegue()
+    maestros = cargar_maestros_json()
+    proc_json = maestros.get("procesos_pap") or {}
+    desp_json = maestros.get("despliegue_datos_pases") or {}
+
+    lista_procesos = cargar_procesos_despliegue() or list(proc_json.get("procesos") or [])
+    sol_bi = _extraer_primera_columna_hoja(DESPLIEGUE_EXCEL, "solicitadores_bi") or list(desp_json.get("solicitadores_bi") or [])
+    lid_itg = _extraer_primera_columna_hoja(DESPLIEGUE_EXCEL, "lider_itg") or list(desp_json.get("lider_itg") or [])
+    resp_pap = _extraer_primera_columna_hoja(DESPLIEGUE_EXCEL, "responsable_pap") or list(desp_json.get("responsable_pap") or [])
+
+    despliegue_inicial = {
+        "solicitadores_bi": sol_bi,
+        "lider_itg": lid_itg,
+        "responsable_pap": resp_pap,
+        "tiene_archivo": os.path.exists(DESPLIEGUE_EXCEL) or bool(sol_bi or lid_itg or resp_pap)
+    }
     return render_template(
         "pases_form.html",
         pase=pase,
         index=index,
-        lista_procesos=lista_procesos
+        lista_procesos=lista_procesos,
+        despliegue_inicial=despliegue_inicial,
+        tiene_procesos_archivo=os.path.exists(PROCESOS_EXCEL) or bool(lista_procesos)
     )
 
 # -------------------------
@@ -493,6 +594,82 @@ def eliminar_pase(pase_id):
             "message": str(e)
         }), 500
     
+
+# -------------------------
+# SUBIR Y GUARDAR EXCEL EN DATA_DIR (OPENSHIFT READY)
+# -------------------------
+@pases_bp.route('/pases/excel/procesos', methods=['POST'])
+def subir_excel_procesos():
+    try:
+        file = request.files.get('file')
+        if not file or file.filename == '':
+            return jsonify({"ok": False, "message": "No se seleccionó ningún archivo Excel."}), 400
+
+        ext = os.path.splitext(file.filename)[1].lower()
+        if ext not in ['.xlsx', '.xls']:
+            return jsonify({"ok": False, "message": "Formato no válido. Usa un archivo .xlsx o .xls."}), 400
+
+        os.makedirs(EXCELS_DIR, exist_ok=True)
+        file.save(PROCESOS_EXCEL)
+        procesos = sorted(_extraer_procesos_desde_archivo(PROCESOS_EXCEL), key=lambda s: s.lower())
+        guardar_maestros_json({
+            "procesos_pap": {
+                "fileName": file.filename,
+                "procesos": procesos,
+                "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            }
+        })
+
+        return jsonify({
+            "ok": True,
+            "fileName": file.filename,
+            "savedPath": PROCESOS_EXCEL,
+            "savedInJson": DATA_FILE,
+            "procesos": procesos
+        })
+    except Exception as e:
+        return jsonify({"ok": False, "message": f"Error al guardar procesos_pap.xlsx en data/: {str(e)}"}), 500
+
+
+@pases_bp.route('/pases/excel/despliegue', methods=['POST'])
+def subir_excel_despliegue():
+    try:
+        file = request.files.get('file')
+        if not file or file.filename == '':
+            return jsonify({"ok": False, "message": "No se seleccionó ningún archivo Excel."}), 400
+
+        ext = os.path.splitext(file.filename)[1].lower()
+        if ext not in ['.xlsx', '.xls']:
+            return jsonify({"ok": False, "message": "Formato no válido. Usa un archivo .xlsx o .xls."}), 400
+
+        os.makedirs(EXCELS_DIR, exist_ok=True)
+        file.save(DESPLIEGUE_EXCEL)
+
+        solicitadores_bi = sorted(_extraer_primera_columna_hoja(DESPLIEGUE_EXCEL, "solicitadores_bi"), key=lambda s: s.lower())
+        lider_itg = sorted(_extraer_primera_columna_hoja(DESPLIEGUE_EXCEL, "lider_itg"), key=lambda s: s.lower())
+        responsable_pap = sorted(_extraer_primera_columna_hoja(DESPLIEGUE_EXCEL, "responsable_pap"), key=lambda s: s.lower())
+        guardar_maestros_json({
+            "despliegue_datos_pases": {
+                "fileName": file.filename,
+                "solicitadores_bi": solicitadores_bi,
+                "lider_itg": lider_itg,
+                "responsable_pap": responsable_pap,
+                "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            }
+        })
+
+        return jsonify({
+            "ok": True,
+            "fileName": file.filename,
+            "savedPath": DESPLIEGUE_EXCEL,
+            "savedInJson": DATA_FILE,
+            "solicitadores_bi": solicitadores_bi,
+            "lider_itg": lider_itg,
+            "responsable_pap": responsable_pap
+        })
+    except Exception as e:
+        return jsonify({"ok": False, "message": f"Error al guardar despliegue_datos_pases.xlsx en data/: {str(e)}"}), 500
+
 
 # -------------------------
 # IMPORTAR
