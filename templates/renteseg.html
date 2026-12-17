@@ -1,0 +1,586 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/renteseg.css') }}">
+<script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
+
+<style>
+.renteseg-chart { cursor: zoom-in; }
+.renteseg-chart-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    padding: 3vh 3vw;
+    background: rgba(10, 20, 35, .72);
+    align-items: center;
+    justify-content: center;
+}
+.renteseg-chart-modal.open { display: flex; }
+.renteseg-chart-modal-card {
+    width: min(1500px, 96vw);
+    height: min(850px, 92vh);
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 18px 60px rgba(0,0,0,.3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.renteseg-chart-modal-head {
+    min-height: 54px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e7edf4;
+}
+.renteseg-chart-modal-head h3 {
+    margin: 0;
+    color: #263445;
+    font-size: 16px;
+}
+.renteseg-chart-modal-close {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: #f0f4f9;
+    color: #34445a;
+    font-size: 23px;
+    cursor: pointer;
+}
+.renteseg-chart-modal-close:hover { background: #e2eaf4; }
+.renteseg-chart-modal-body {
+    flex: 1;
+    min-height: 0;
+    padding: 12px;
+}
+#renteseg-chart-modal-plot { width: 100%; height: 100%; }
+@media (max-width: 700px) {
+    .renteseg-chart-modal { padding: 8px; }
+    .renteseg-chart-modal-card { width: 100%; height: 90vh; }
+    .renteseg-chart-modal-head h3 { font-size: 14px; }
+}
+</style>
+
+
+<div class="renteseg-container">
+
+    <div class="renteseg-header">
+        <div class="renteseg-header-icon">
+            <i class="fa-solid fa-id-card"></i>
+        </div>
+        <div>
+            <h1>RENTESEG</h1>
+            <p>Reportes y monitoreo regulatorio</p>
+        </div>
+    </div>
+
+    <div class="renteseg-tabs">
+        <button class="renteseg-tab active" type="button" data-tab="errores">
+            <i class="fa-solid fa-chart-column"></i> Reporte de errores RA
+        </button>
+        <button class="renteseg-tab" type="button" data-tab="monitoreo">
+            <i class="fa-solid fa-chart-line"></i> Tendencia de RA
+        </button>
+        <button class="renteseg-tab" type="button" data-tab="historico">
+            <i class="fa-solid fa-clock-rotate-left"></i> Errores Renteseg
+        </button>
+    </div>
+
+    <section class="renteseg-panel active" id="renteseg-errores">
+        <div class="renteseg-filterbar">
+            <div class="renteseg-filterbar-title">
+                <h3><i class="fa-solid fa-filter"></i> Filtros de consulta</h3>
+                <span>Selecciona el periodo que deseas analizar</span>
+            </div>
+
+            <div class="renteseg-filter-controls">
+                <div class="renteseg-filter-group">
+                    <label for="renteseg-anio">Año</label>
+                    <select id="renteseg-anio">
+                        <option value="2026" selected>2026</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                    </select>
+                </div>
+                <div class="renteseg-filter-group">
+                    <label for="renteseg-desde">Fecha desde</label>
+                    <input type="date" id="renteseg-desde" value="2026-01-01">
+                </div>
+                <div class="renteseg-filter-group">
+                    <label for="renteseg-hasta">Fecha hasta</label>
+                    <input type="date" id="renteseg-hasta" value="2026-12-31">
+                </div>
+                <div class="renteseg-filter-group">
+                    <label for="renteseg-mes">Mes</label>
+                    <select id="renteseg-mes">
+                        <option value="">Todos los meses</option>
+                        <option value="01">Enero</option>
+                        <option value="02">Febrero</option>
+                        <option value="03">Marzo</option>
+                        <option value="04">Abril</option>
+                        <option value="05">Mayo</option>
+                        <option value="06">Junio</option>
+                        <option value="07">Julio</option>
+                        <option value="08">Agosto</option>
+                        <option value="09">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
+                        <option value="12">Diciembre</option>
+                    </select>
+                </div>
+                <div class="renteseg-filter-action">
+                    <button type="button" id="renteseg-aplicar" class="renteseg-btn">
+                        <i class="fa-solid fa-rotate"></i> Aplicar filtros
+                    </button>
+                </div>
+            </div>
+            <div id="renteseg-estado" class="renteseg-filter-note">
+                Selecciona un periodo para consultar los datos.
+            </div>
+        </div>
+
+        <main class="renteseg-main">
+            <div class="renteseg-title-row">
+                <div>
+                    <h2>Reporte de errores de registro de abonados</h2>
+                    <p id="renteseg-periodo-label">Cargando información...</p>
+                </div>
+                <span class="renteseg-status" id="renteseg-actualizacion">Conectando a Netezza</span>
+            </div>
+
+            <div class="renteseg-kpis">
+                <article class="renteseg-kpi">
+                    <span>Total reportado</span><strong id="kpi-reportado">—</strong>
+                    <small>Registros procesados</small>
+                </article>
+                <article class="renteseg-kpi">
+                    <span>Total errores</span><strong id="kpi-errores">—</strong>
+                    <small>Errores identificados</small>
+                </article>
+                <article class="renteseg-kpi">
+                    <span>% de error</span><strong id="kpi-porcentaje">—</strong>
+                    <small>Errores / total reportado</small>
+                </article>
+                <article class="renteseg-kpi">
+                    <span>Campos observados</span><strong id="kpi-campos">—</strong>
+                    <small>Campos con errores</small>
+                </article>
+            </div>
+
+            <div class="renteseg-charts">
+                <section class="renteseg-card">
+                    <h3>Total por trimestre</h3>
+                    <div id="grafico-trimestre" class="renteseg-chart"></div>
+                </section>
+                <section class="renteseg-card">
+                    <h3>Fase 3 - Errores por mes y día</h3>
+                    <div id="grafico-diario" class="renteseg-chart renteseg-chart-wide"></div>
+                </section>
+            </div>
+
+            <section class="renteseg-card renteseg-detail">
+                <div class="renteseg-detail-header">
+                    <h3>Detalle de errores por campo y día</h3>
+                    <span id="renteseg-matriz-subtitulo"></span>
+                </div>
+                <div id="renteseg-matriz" class="renteseg-matriz-wrap">
+                    <div class="renteseg-loading">Cargando detalle...</div>
+                </div>
+            </section>
+        </main>
+    </section>
+
+    <section class="renteseg-panel" id="renteseg-monitoreo">
+        {% include "renteseg_tendencia_ra.html" %}
+    </section>
+
+    <section class="renteseg-panel" id="renteseg-historico">
+        <div class="renteseg-empty">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <h2>Histórico RENTESEG</h2>
+            <p>Espacio reservado para consultas y análisis históricos.</p>
+        </div>
+    </section>
+
+    
+<div class="renteseg-chart-modal" id="renteseg-chart-modal" aria-hidden="true">
+    <div class="renteseg-chart-modal-card" role="dialog" aria-modal="true"
+         aria-labelledby="renteseg-chart-modal-title">
+        <div class="renteseg-chart-modal-head">
+            <h3 id="renteseg-chart-modal-title">Detalle del gráfico</h3>
+            <button type="button" class="renteseg-chart-modal-close"
+                    id="renteseg-chart-modal-close" aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="renteseg-chart-modal-body">
+            <div id="renteseg-chart-modal-plot"></div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Permite ampliar los gráficos en una ventana modal centrada.
+    const chartModal = document.getElementById("renteseg-chart-modal");
+    const modalPlot = document.getElementById("renteseg-chart-modal-plot");
+    const modalTitle = document.getElementById("renteseg-chart-modal-title");
+    const modalClose = document.getElementById("renteseg-chart-modal-close");
+
+    function cerrarGraficoAmpliado() {
+        chartModal.classList.remove("open");
+        chartModal.setAttribute("aria-hidden", "true");
+        Plotly.purge(modalPlot);
+    }
+
+    function ampliarGrafico(chartId, titulo) {
+        const original = document.getElementById(chartId);
+        if (!original || !original.data || !original.data.length) return;
+
+        modalTitle.textContent = titulo;
+        chartModal.classList.add("open");
+        chartModal.setAttribute("aria-hidden", "false");
+
+        const dataCopia = JSON.parse(JSON.stringify(original.data));
+        const layoutCopia = JSON.parse(JSON.stringify(original.layout || {}));
+        layoutCopia.autosize = true;
+        layoutCopia.width = undefined;
+        layoutCopia.height = undefined;
+        layoutCopia.margin = Object.assign(
+            {t: 55, b: 75, l: 75, r: 75},
+            layoutCopia.margin || {}
+        );
+
+        Plotly.react(
+            modalPlot,
+            dataCopia,
+            layoutCopia,
+            {responsive: true, displayModeBar: true, displaylogo: false}
+        ).then(() => Plotly.Plots.resize(modalPlot));
+    }
+
+    [
+        ["grafico-diario", "Fase 3 - Errores por mes y día"],
+        ["grafico-trimestre", "Total por trimestre"]
+    ].forEach(([id, titulo]) => {
+        const grafico = document.getElementById(id);
+        if (grafico) {
+            grafico.title = "Haz clic para ampliar";
+            grafico.addEventListener("click", () => ampliarGrafico(id, titulo));
+        }
+    });
+
+    modalClose.addEventListener("click", cerrarGraficoAmpliado);
+    chartModal.addEventListener("click", function (event) {
+        if (event.target === chartModal) cerrarGraficoAmpliado();
+    });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && chartModal.classList.contains("open")) {
+            cerrarGraficoAmpliado();
+        }
+    });
+
+    const tabs = document.querySelectorAll(".renteseg-tab");
+    const panels = document.querySelectorAll(".renteseg-panel");
+
+    tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            const destino = "renteseg-" + this.dataset.tab;
+            tabs.forEach(t => t.classList.toggle("active", t === tab));
+            panels.forEach(p => p.classList.toggle("active", p.id === destino));
+            setTimeout(() => {
+                window.dispatchEvent(new Event("resize"));
+            }, 80);
+        });
+    });
+
+    const anio = document.getElementById("renteseg-anio");
+    const desde = document.getElementById("renteseg-desde");
+    const hasta = document.getElementById("renteseg-hasta");
+    const mes = document.getElementById("renteseg-mes");
+    const aplicar = document.getElementById("renteseg-aplicar");
+    const estado = document.getElementById("renteseg-estado");
+
+    function establecerAnio(valor) {
+        desde.value = `${valor}-01-01`;
+        hasta.value = `${valor}-12-31`;
+        mes.value = "";
+    }
+
+    anio.addEventListener("change", () => establecerAnio(anio.value));
+
+    mes.addEventListener("change", function () {
+        if (!this.value) return;
+        const year = anio.value;
+        const ultimoDia = new Date(Number(year), Number(this.value), 0).getDate();
+        desde.value = `${year}-${this.value}-01`;
+        hasta.value = `${year}-${this.value}-${String(ultimoDia).padStart(2, "0")}`;
+    });
+
+    function formatoNumero(valor) {
+        return Number(valor || 0).toLocaleString("es-PE", {
+            maximumFractionDigits: 0
+        });
+    }
+
+    function fechaLocal(fecha) {
+        const partes = fecha.split("-");
+        return new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+    }
+
+    function escaparHTML(valor) {
+        return String(valor ?? "").replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;",
+            '"': "&quot;", "'": "&#39;"
+        }[c]));
+    }
+
+    function renderizarMatriz(campos) {
+        const contenedor = document.getElementById("renteseg-matriz");
+        const fechas = [...new Set(campos.map(x => x.FECHA_PROCESO))].sort();
+        const nombres = [...new Set(campos.map(x => x.CAMPO || "Sin campo"))].sort();
+
+        document.getElementById("renteseg-matriz-subtitulo").textContent =
+            fechas.length ? `${fechas.length} días consultados` : "";
+
+        if (!campos.length) {
+            contenedor.innerHTML = '<div class="renteseg-empty-data">No hay errores para el periodo seleccionado.</div>';
+            return;
+        }
+
+        const valores = {};
+        campos.forEach(row => {
+            const campo = row.CAMPO || "Sin campo";
+            if (!valores[campo]) valores[campo] = {};
+            valores[campo][row.FECHA_PROCESO] =
+                (valores[campo][row.FECHA_PROCESO] || 0) + Number(row.TOTAL_ERRORES || 0);
+        });
+
+        let html = '<table class="renteseg-table"><thead><tr><th class="campo-col">CAMPO</th>';
+        fechas.forEach(fecha => {
+            const d = fechaLocal(fecha);
+            html += `<th>${d.getDate()}<small>${d.toLocaleDateString("es-PE", {month:"short"})}</small></th>`;
+        });
+        html += '<th class="total-col">Total</th></tr></thead><tbody>';
+
+        nombres.forEach(campo => {
+            let totalCampo = 0;
+            html += `<tr><td class="campo-col">${escaparHTML(campo)}</td>`;
+            fechas.forEach(fecha => {
+                const valor = Number((valores[campo] || {})[fecha] || 0);
+                totalCampo += valor;
+                html += `<td class="${valor ? "celda-con-valor" : ""}">${valor ? formatoNumero(valor) : ""}</td>`;
+            });
+            html += `<td class="total-col">${formatoNumero(totalCampo)}</td></tr>`;
+        });
+
+        html += '</tbody><tfoot><tr><td class="campo-col">Total</td>';
+        fechas.forEach(fecha => {
+            const totalDia = campos
+                .filter(x => x.FECHA_PROCESO === fecha)
+                .reduce((s, x) => s + Number(x.TOTAL_ERRORES || 0), 0);
+            html += `<td>${formatoNumero(totalDia)}</td>`;
+        });
+        const granTotal = campos.reduce((s, x) => s + Number(x.TOTAL_ERRORES || 0), 0);
+        html += `<td class="total-col">${formatoNumero(granTotal)}</td></tr></tfoot></table>`;
+        contenedor.innerHTML = html;
+    }
+
+    function renderizarTrimestre(resumen) {
+        const totales = [0, 0, 0, 0];
+        resumen.forEach(row => {
+            const trimestre = Math.floor((fechaLocal(row.FECHA_PROCESO).getMonth()) / 3);
+            totales[trimestre] += Number(row.TOTAL_RA || 0);
+        });
+
+        const labels = ["Trim. 1", "Trim. 2", "Trim. 3", "Trim. 4"];
+        const datos = labels.map((label, i) => ({label, value: totales[i]}))
+                            .filter(x => x.value > 0);
+
+        if (!datos.length) {
+            Plotly.purge("grafico-trimestre");
+            document.getElementById("grafico-trimestre").innerHTML =
+                '<div class="renteseg-empty-data">Sin datos para el periodo.</div>';
+            return;
+        }
+
+        Plotly.newPlot("grafico-trimestre", [{
+            type: "pie",
+            hole: 0.58,
+            labels: datos.map(x => x.label),
+            values: datos.map(x => x.value),
+            textinfo: "percent",
+            hovertemplate: "%{label}<br>Total reportado: %{value:,.0f}<extra></extra>"
+        }], {
+            margin: {t: 10, b: 35, l: 10, r: 10},
+            showlegend: true,
+            legend: {orientation: "h", y: -0.08},
+            paper_bgcolor: "rgba(0,0,0,0)",
+            font: {family: "Arial", size: 11, color: "#536276"}
+        }, {responsive: true, displayModeBar: false});
+    }
+
+    function renderizarDiario(resumen) {
+        const agrupado = {};
+        resumen.forEach(row => {
+            const fecha = row.FECHA_PROCESO;
+            if (!agrupado[fecha]) agrupado[fecha] = {ra: 0, errores: 0};
+            agrupado[fecha].ra += Number(row.TOTAL_RA || 0);
+            agrupado[fecha].errores += Number(row.TOTAL_ERRORES || 0);
+        });
+
+        const fechas = Object.keys(agrupado).sort();
+        if (!fechas.length) {
+            Plotly.purge("grafico-diario");
+            document.getElementById("grafico-diario").innerHTML =
+                '<div class="renteseg-empty-data">Sin datos para el periodo.</div>';
+            return;
+        }
+
+        const etiquetas = fechas.map(f => {
+            const d = fechaLocal(f);
+            return `${d.getDate()}/${d.getMonth() + 1}`;
+        });
+        const reportado = fechas.map(f => agrupado[f].ra);
+        const errores = fechas.map(f => agrupado[f].errores);
+        const porcentajes = fechas.map(f =>
+            agrupado[f].ra ? (agrupado[f].errores / agrupado[f].ra) * 100 : 0
+        );
+
+        Plotly.newPlot("grafico-diario", [
+            {
+                type: "bar",
+                name: "Total reportado",
+                x: etiquetas,
+                y: reportado,
+                marker: {color: "#168cf0"},
+                text: reportado.map(formatoNumero),
+                textposition: "outside",
+                textfont: {size: 9, color: "#536276"},
+                cliponaxis: false,
+                hovertemplate: "%{x}<br>Reportado: %{y:,.0f}<extra></extra>"
+            },
+            {
+                type: "bar",
+                name: "Total errores",
+                x: etiquetas,
+                y: errores,
+                marker: {color: "#152eae"},
+                text: errores.map(formatoNumero),
+                textposition: "outside",
+                textfont: {size: 9, color: "#152eae"},
+                cliponaxis: false,
+                hovertemplate: "%{x}<br>Errores: %{y:,.0f}<extra></extra>"
+            },
+            {
+                type: "scatter",
+                mode: "lines+markers+text",
+                name: "% Error",
+                x: etiquetas,
+                y: porcentajes,
+                yaxis: "y2",
+                line: {color: "#ef7d32", width: 2},
+                marker: {size: 6, color: "#ef7d32"},
+                text: porcentajes.map(v => `${v.toFixed(2)}%`),
+                textposition: "top center",
+                textfont: {size: 9, color: "#c96825"},
+                cliponaxis: false,
+                hovertemplate: "%{x}<br>Error: %{y:.2f}%<extra></extra>"
+            }
+        ], {
+            barmode: "group",
+            bargap: 0.25,
+            bargroupgap: 0.08,
+            margin: {t: 48, b: 60, l: 60, r: 60},
+            legend: {orientation: "h", y: 1.18, x: 0},
+            xaxis: {title: "Día", tickangle: -45, automargin: true},
+            yaxis: {
+                title: "Total reportado y errores",
+                rangemode: "tozero",
+                automargin: true
+            },
+            yaxis2: {
+                title: "% Error",
+                overlaying: "y",
+                side: "right",
+                rangemode: "tozero",
+                ticksuffix: "%",
+                automargin: true
+            },
+            uniformtext: {minsize: 8, mode: "show"},
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            font: {family: "Arial", size: 10, color: "#536276"}
+        }, {responsive: true, displayModeBar: false});
+    }
+
+    async function cargarDatos() {
+        if (!desde.value || !hasta.value) {
+            estado.textContent = "Selecciona ambas fechas.";
+            return;
+        }
+        if (desde.value > hasta.value) {
+            estado.textContent = "La fecha inicial no puede ser mayor que la final.";
+            return;
+        }
+
+        aplicar.disabled = true;
+        estado.textContent = "Consultando Netezza...";
+        document.getElementById("renteseg-actualizacion").textContent = "Actualizando";
+
+        try {
+            const params = new URLSearchParams({
+                desde: desde.value,
+                hasta: hasta.value
+            });
+            const response = await fetch(`{{ url_for('renteseg.data') }}?${params}`);
+            const resultado = await response.json();
+
+            if (!response.ok || !resultado.success) {
+                throw new Error(resultado.error || "No se pudo cargar la información.");
+            }
+
+            const resumen = resultado.resumen || [];
+            const campos = resultado.campos || [];
+
+            const totalRA = resumen.reduce((s, x) => s + Number(x.TOTAL_RA || 0), 0);
+            const totalErrores = resumen.reduce((s, x) => s + Number(x.TOTAL_ERRORES || 0), 0);
+            const porcentaje = totalRA ? (totalErrores / totalRA) * 100 : 0;
+            const camposUnicos = new Set(campos.map(x => x.CAMPO).filter(Boolean));
+
+            document.getElementById("kpi-reportado").textContent = formatoNumero(totalRA);
+            document.getElementById("kpi-errores").textContent = formatoNumero(totalErrores);
+            document.getElementById("kpi-porcentaje").textContent = `${porcentaje.toFixed(2)}%`;
+            document.getElementById("kpi-campos").textContent = formatoNumero(camposUnicos.size);
+
+            renderizarTrimestre(resumen);
+            renderizarDiario(resumen);
+            renderizarMatriz(campos);
+
+            document.getElementById("renteseg-periodo-label").textContent =
+                `Periodo: ${desde.value.split("-").reverse().join("/")} al ${hasta.value.split("-").reverse().join("/")}`;
+            document.getElementById("renteseg-actualizacion").textContent = "Datos actualizados";
+            estado.textContent = `${resumen.length} registros diarios y ${campos.length} registros por campo.`;
+
+        } catch (error) {
+            console.error("RENTESEG:", error);
+            estado.textContent = error.message;
+            document.getElementById("renteseg-actualizacion").textContent = "Error de consulta";
+            document.getElementById("renteseg-matriz").innerHTML =
+                `<div class="renteseg-empty-data">${escaparHTML(error.message)}</div>`;
+        } finally {
+            aplicar.disabled = false;
+        }
+    }
+
+    aplicar.addEventListener("click", cargarDatos);
+    cargarDatos();
+});
+</script>
+
+{% endblock %}

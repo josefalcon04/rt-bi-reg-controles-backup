@@ -1,0 +1,1126 @@
+<style>
+.renteseg-trend { width: 100%; }
+.renteseg-trend-filters {
+    display: grid;
+    grid-template-columns: minmax(120px,.7fr) minmax(160px,1fr)
+                           minmax(160px,1fr) minmax(150px,.9fr) auto;
+    gap: 12px;
+    align-items: end;
+    background: #fff;
+    border: 1px solid #e1e7ef;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 7px rgba(20,45,80,.06);
+}
+.renteseg-trend-filters label {
+    display: block; margin-bottom: 6px; color: #59677a;
+    font-size: 12px; font-weight: 700;
+}
+.renteseg-trend-filters input, .renteseg-trend-filters select {
+    width: 100%; min-height: 37px; padding: 7px 9px;
+    border: 1px solid #d9e1ec; border-radius: 7px; background: #fff;
+}
+.renteseg-trend-btn {
+    min-height: 37px; padding: 8px 15px; border: 0; border-radius: 7px;
+    color: #fff; background: #0866e9; cursor: pointer; font-weight: 600;
+    white-space: nowrap;
+}
+.renteseg-trend-status {
+    grid-column: 1 / -1; color: #8793a3; font-size: 11px; min-height: 14px;
+}
+.renteseg-trend-title {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin: 4px 0 14px;
+}
+.renteseg-trend-title h2 { margin: 0; font-size: 20px; color: #263445; }
+.renteseg-trend-title p { margin: 4px 0 0; color: #8793a3; font-size: 12px; }
+.renteseg-trend-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.8fr);
+    gap: 14px;
+    align-items: start;
+}
+.renteseg-trend-card {
+    min-width: 0;
+    min-height: 300px;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid #e1e7ef;
+    border-radius: 13px;
+    box-shadow: 0 2px 7px rgba(20,45,80,.07);
+    box-sizing: border-box;
+}
+.renteseg-trend-card h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: #263445;
+}
+.renteseg-trend-chart {
+    width: 100%;
+    height: 300px;
+}
+.renteseg-trend-card-large {
+    height: 390px;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.renteseg-trend-scroll {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #aebdce #f1f4f8;
+}
+.renteseg-trend-scroll::-webkit-scrollbar {
+    width: 8px;
+}
+.renteseg-trend-scroll::-webkit-scrollbar-track {
+    background: #f1f4f8;
+    border-radius: 8px;
+}
+.renteseg-trend-scroll::-webkit-scrollbar-thumb {
+    background: #aebdce;
+    border-radius: 8px;
+}
+.renteseg-trend-placeholder {
+    height: 255px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 9px;
+    color: #9aa6b5; background: #f8fafc; border: 1px dashed #d7e0eb;
+    border-radius: 9px; text-align: center; font-size: 12px;
+}
+.renteseg-trend-placeholder i { font-size: 27px; color: #7da9df; }
+.renteseg-trend-mode {
+    display: flex; justify-content: flex-end; gap: 6px; margin: 0 0 7px;
+}
+.renteseg-trend-mode button {
+    border: 1px solid #dce5f0; border-radius: 6px; padding: 5px 9px;
+    background: #fff; color: #637083; font-size: 11px; cursor: pointer;
+}
+.renteseg-trend-mode button.active {
+    background: #eaf2ff; color: #0754c4; border-color: #9fc4f5;
+    font-weight: 700;
+}
+@media (max-width: 1000px) {
+    .renteseg-trend-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .renteseg-trend-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .renteseg-trend-filters { grid-template-columns: 1fr; }
+    .renteseg-trend-title { align-items: flex-start; flex-direction: column; }
+}
+
+.renteseg-trend-chart-line {
+    width: 100%;
+    height: 300px;
+    cursor: zoom-in;
+}
+.renteseg-trend-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.renteseg-trend-expand {
+    border: 1px solid #dce5f0;
+    background: #fff;
+    color: #0754c4;
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.renteseg-trend-expand:hover {
+    background: #eaf2ff;
+}
+.renteseg-trend-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    background: rgba(13, 25, 43, .66);
+    padding: 3vh 3vw;
+    align-items: center;
+    justify-content: center;
+}
+.renteseg-trend-modal.open { display: flex; }
+.renteseg-trend-modal-panel {
+    width: min(1500px, 96vw);
+    height: min(88vh, 950px);
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 18px 60px rgba(0,0,0,.28);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+.renteseg-trend-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #263445;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+.renteseg-trend-modal-close {
+    border: 0;
+    border-radius: 8px;
+    background: #eef3f9;
+    color: #263445;
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+    cursor: pointer;
+}
+#trend-ra-chart-estado-modal,
+#trend-ra-chart-documento-modal {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+.renteseg-trend-chart-documento {
+    width: 100%;
+    height: 270px;
+    cursor: zoom-in;
+}
+.renteseg-trend-card-documento {
+    min-height: 300px;
+    overflow: hidden;
+}
+
+
+/* Matriz diaria: desplazamiento horizontal independiente */
+.renteseg-trend-card-matriz {
+    width: 100%;
+    min-width: 0;
+    min-height: 290px;
+    height: 300px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+.renteseg-trend-card-matriz h3 {
+    flex: 0 0 auto;
+}
+.renteseg-trend-matriz-status {
+    flex: 0 0 auto;
+    margin: 0 0 8px;
+    color: #7b8796;
+    font-size: 11px;
+}
+.renteseg-trend-matriz-scroll {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: auto;
+    scrollbar-color: #9aa9ba #edf1f6;
+    border-bottom: 1px solid #e5eaf1;
+    padding-bottom: 5px;
+    box-sizing: border-box;
+}
+.renteseg-trend-matriz-scroll::-webkit-scrollbar {
+    height: 12px;
+    width: 8px;
+}
+.renteseg-trend-matriz-scroll::-webkit-scrollbar-track {
+    background: #edf1f6;
+    border-radius: 8px;
+}
+.renteseg-trend-matriz-scroll::-webkit-scrollbar-thumb {
+    background: #9aa9ba;
+    border: 2px solid #edf1f6;
+    border-radius: 8px;
+}
+.renteseg-trend-matriz-table {
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+    color: #344256;
+    font-size: 12px;
+}
+.renteseg-trend-matriz-table th,
+.renteseg-trend-matriz-table td {
+    min-width: 76px;
+    padding: 7px 10px;
+    text-align: right;
+    line-height: 1.25;
+    border-bottom: 1px solid #e8edf3;
+    box-sizing: border-box;
+}
+.renteseg-trend-matriz-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #fff;
+    color: #344256;
+    font-weight: 700;
+}
+.renteseg-trend-matriz-table thead tr:first-child th {
+    border-bottom: 0;
+}
+.renteseg-trend-matriz-table thead tr:nth-child(2) th {
+    top: 29px;
+    border-bottom: 2px solid #168cf0;
+}
+.renteseg-trend-matriz-table th.estado-col,
+.renteseg-trend-matriz-table td.estado-col {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    min-width: 160px;
+    text-align: left;
+    background: #fff;
+    border-right: 1px solid #168cf0;
+}
+.renteseg-trend-matriz-table thead th.estado-col {
+    z-index: 5;
+}
+.renteseg-trend-matriz-table tbody tr:nth-child(even) td {
+    background: #f4f6f8;
+}
+.renteseg-trend-matriz-table tbody tr:nth-child(even) td.estado-col {
+    background: #f4f6f8;
+}
+.renteseg-trend-matriz-table tfoot td {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: #eef3f9;
+    border-top: 1px solid #dbe4ef;
+    font-weight: 700;
+    color: #263445;
+}
+.renteseg-trend-matriz-table tfoot td.estado-col {
+    z-index: 4;
+    background: #eef3f9;
+}
+.renteseg-trend-matriz-empty {
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #98a4b3;
+    font-size: 12px;
+}
+.renteseg-trend-matriz-empty i {
+    color: #7da9df;
+    font-size: 22px;
+}
+
+</style>
+
+<div class="renteseg-trend">
+    <div class="renteseg-trend-filters">
+        <div>
+            <label for="trend-ra-anio">Año</label>
+            <select id="trend-ra-anio">
+                <option value="2026" selected>2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+            </select>
+        </div>
+        <div>
+            <label for="trend-ra-desde">Fecha desde</label>
+            <input type="date" id="trend-ra-desde" value="2026-01-01">
+        </div>
+        <div>
+            <label for="trend-ra-hasta">Fecha hasta</label>
+            <input type="date" id="trend-ra-hasta" value="2026-12-31">
+        </div>
+        <div>
+            <label for="trend-ra-mes">Mes</label>
+            <select id="trend-ra-mes">
+                <option value="">Todos los meses</option>
+                <option value="01">Enero</option><option value="02">Febrero</option>
+                <option value="03">Marzo</option><option value="04">Abril</option>
+                <option value="05">Mayo</option><option value="06">Junio</option>
+                <option value="07">Julio</option><option value="08">Agosto</option>
+                <option value="09">Septiembre</option><option value="10">Octubre</option>
+                <option value="11">Noviembre</option><option value="12">Diciembre</option>
+            </select>
+        </div>
+        <div>
+            <button type="button" class="renteseg-trend-btn" id="trend-ra-aplicar">
+                <i class="fa-solid fa-rotate"></i> Aplicar filtros
+            </button>
+        </div>
+        <div class="renteseg-trend-status" id="trend-ra-status">
+            Selecciona el periodo y aplica los filtros para consultar Netezza.
+        </div>
+    </div>
+
+    <div class="renteseg-trend-title">
+        <div>
+            <h2>REPORTE DE TENDENCIA DEL REGISTRO DE ABONADOS</h2>
+            <p id="trend-ra-periodo">Tendencias RA conectadas a Netezza; filtros compartidos para los gráficos.</p>
+        </div>
+        <span class="renteseg-status" id="trend-ra-state">Listo para consultar</span>
+    </div>
+
+    <div class="renteseg-trend-grid">
+        <section class="renteseg-trend-card renteseg-trend-card-large">
+            <h3>Total_RA por mes, día y descripción</h3>
+            <div class="renteseg-trend-mode">
+                <button type="button" class="active" data-mode="modalidad">Por modalidad</button>
+                <button type="button" data-mode="estado">Por estado</button>
+            </div>
+            <div class="renteseg-trend-scroll">
+                <div id="trend-ra-chart-modalidad"
+                     class="renteseg-trend-chart"></div>
+            </div>
+        </section>
+
+        <section class="renteseg-trend-card renteseg-trend-card-large">
+            <div class="renteseg-trend-card-heading">
+                <h3>Total_RA por mes, día y estado</h3>
+                <button type="button" class="renteseg-trend-expand" id="trend-ra-expand-estado" title="Ampliar gráfico">
+                    <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Ampliar
+                </button>
+            </div>
+            <div id="trend-ra-chart-estado" class="renteseg-trend-chart-line"></div>
+        </section>
+
+        <section class="renteseg-trend-card renteseg-trend-card-documento">
+            <div class="renteseg-trend-card-heading">
+                <h3>Total_RA por documento</h3>
+                <button type="button" class="renteseg-trend-expand"
+                        id="trend-ra-expand-documento" title="Ampliar gráfico">
+                    <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Ampliar
+                </button>
+            </div>
+            <div id="trend-ra-chart-documento" class="renteseg-trend-chart-documento"></div>
+        </section>
+
+        <section class="renteseg-trend-card renteseg-trend-card-matriz">
+            <h3>Detalle por estado y día</h3>
+            <div id="trend-ra-matriz-status" class="renteseg-trend-matriz-status">
+                La matriz se actualizará al aplicar los filtros.
+            </div>
+            <div id="trend-ra-matriz-scroll" class="renteseg-trend-matriz-scroll">
+                <div id="trend-ra-matriz-contenido"
+                     class="renteseg-trend-matriz-empty">
+                    <i class="fa-solid fa-table"></i>
+                    <span>Esperando información de Netezza.</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="renteseg-trend-modal" id="trend-ra-modal-estado" aria-hidden="true">
+        <div class="renteseg-trend-modal-panel" role="dialog" aria-modal="true" aria-labelledby="trend-ra-modal-title">
+            <div class="renteseg-trend-modal-head">
+                <span id="trend-ra-modal-title">Tendencia diaria de Total_RA por estado</span>
+                <button type="button" class="renteseg-trend-modal-close" id="trend-ra-modal-close" aria-label="Cerrar">&times;</button>
+            </div>
+            <div id="trend-ra-chart-estado-modal"></div>
+        </div>
+    </div>
+
+    <div class="renteseg-trend-modal" id="trend-ra-modal-documento" aria-hidden="true">
+        <div class="renteseg-trend-modal-panel" role="dialog" aria-modal="true"
+             aria-labelledby="trend-ra-modal-documento-title">
+            <div class="renteseg-trend-modal-head">
+                <span id="trend-ra-modal-documento-title">Total RA por tipo de documento</span>
+                <button type="button" class="renteseg-trend-modal-close"
+                        id="trend-ra-modal-documento-close" aria-label="Cerrar">&times;</button>
+            </div>
+            <div id="trend-ra-chart-documento-modal"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    if (window.rentesegTendenciaRAInicializado) return;
+    window.rentesegTendenciaRAInicializado = true;
+
+    const desde = document.getElementById("trend-ra-desde");
+    const hasta = document.getElementById("trend-ra-hasta");
+    const anio = document.getElementById("trend-ra-anio");
+    const mes = document.getElementById("trend-ra-mes");
+    const aplicar = document.getElementById("trend-ra-aplicar");
+    const status = document.getElementById("trend-ra-status");
+    const state = document.getElementById("trend-ra-state");
+    const chartId = "trend-ra-chart-modalidad";
+    const estadoChartId = "trend-ra-chart-estado";
+    const estadoChartModalId = "trend-ra-chart-estado-modal";
+    const estadoModal = document.getElementById("trend-ra-modal-estado");
+    const expandEstado = document.getElementById("trend-ra-expand-estado");
+    const closeEstadoModal = document.getElementById("trend-ra-modal-close");
+    const documentoChartId = "trend-ra-chart-documento";
+    const documentoChartModalId = "trend-ra-chart-documento-modal";
+    const documentoModal = document.getElementById("trend-ra-modal-documento");
+    const expandDocumento = document.getElementById("trend-ra-expand-documento");
+    const closeDocumentoModal = document.getElementById("trend-ra-modal-documento-close");
+
+    let detalleRA = [];
+    let detalleEstadosRA = [];
+    let detalleDocumentosRA = [];
+    let detalleMatrizRA = [];
+    let estadoTraces = [];
+    let estadoLayout = {};
+    let modoActual = "modalidad";
+
+    function fmt(n) {
+        return Number(n || 0).toLocaleString("es-PE", {maximumFractionDigits: 0});
+    }
+
+    function fechaLocal(s) {
+        const p = s.substring(0, 10).split("-");
+        return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    }
+
+    function fechaLabel(s) {
+        const d = fechaLocal(s);
+        return `${d.getDate()}/${d.getMonth() + 1}`;
+    }
+
+    function establecerAnio() {
+        desde.value = `${anio.value}-01-01`;
+        hasta.value = `${anio.value}-12-31`;
+        mes.value = "";
+    }
+
+    anio.addEventListener("change", establecerAnio);
+
+    mes.addEventListener("change", function () {
+        if (!this.value) return;
+        const y = Number(anio.value);
+        const m = Number(this.value);
+        const ultimo = new Date(y, m, 0).getDate();
+        desde.value = `${y}-${this.value}-01`;
+        hasta.value = `${y}-${this.value}-${String(ultimo).padStart(2, "0")}`;
+    });
+
+    document.querySelectorAll(".renteseg-trend-mode button").forEach(btn => {
+        btn.addEventListener("click", function () {
+            document.querySelectorAll(".renteseg-trend-mode button")
+                .forEach(b => b.classList.toggle("active", b === this));
+            modoActual = this.dataset.mode;
+            dibujarGrafico();
+        });
+    });
+
+    function construirDetalleHover(rows) {
+        const grupos = {};
+        rows.forEach(r => {
+            const tipo = r.TIPO_ABONADO || "Otro";
+            const estadoServicio = r.ESTADO_SERVICIO_ACT || r.ESTADO_SERVICIO || "Sin estado";
+            if (!grupos[tipo]) grupos[tipo] = {};
+            grupos[tipo][estadoServicio] =
+                (grupos[tipo][estadoServicio] || 0) + Number(r.TOTAL_RA || 0);
+        });
+
+        return Object.entries(grupos).map(([tipo, estados]) => {
+            const suma = Object.values(estados).reduce((a, b) => a + b, 0);
+            const lineas = Object.entries(estados)
+                .map(([estado, total]) => `   ${estado}: ${fmt(total)}`)
+                .join("<br>");
+            return `<b>${tipo}</b> (${fmt(suma)})<br>${lineas}`;
+        }).join("<br><br>");
+    }
+
+    function dibujarGrafico() {
+        const el = document.getElementById(chartId);
+        if (!detalleRA.length) {
+            el.innerHTML = '<div class="renteseg-trend-placeholder">No hay registros para el periodo seleccionado.</div>';
+            return;
+        }
+
+        const fechas = [...new Set(detalleRA.map(r => r.FECHA_PROCESO))].sort();
+        const etiquetas = fechas.map(fechaLabel);
+        const dias = fechas.map(fechaLabel);
+        const dimensiones = modoActual === "modalidad"
+            ? ["Prepago", "Postpago", "Control", "Sin modalidad"]
+            : ["Activo", "Alta", "Baja", "Con Corte", "Previo Activacion", "Suspendido", "Sin Asignar", "Sin estado"];
+
+        const coloresModalidad = {
+            "Prepago": "#168cf0", "Postpago": "#172eaa",
+            "Control": "#e9783d", "Sin modalidad": "#9aa6b5"
+        };
+        const coloresEstado = {
+            "Activo": "#168cf0", "Alta": "#172eaa", "Baja": "#e9783d",
+            "Con Corte": "#79008f", "Previo Activacion": "#df4ca3",
+            "Suspendido": "#594080", "Sin Asignar": "#7d8795", "Sin estado": "#aab3bf"
+        };
+        const colores = modoActual === "modalidad" ? coloresModalidad : coloresEstado;
+
+        const traces = dimensiones.map(dim => {
+            const y = [];
+            const x = [];
+            const custom = [];
+            fechas.forEach((fecha, idx) => {
+                const rows = detalleRA.filter(r =>
+                    r.FECHA_PROCESO === fecha &&
+                    (modoActual === "modalidad"
+                        ? r.MODALIDAD_CONTRATO === dim
+                        : (r.ESTADO_SERVICIO_ACT || r.ESTADO_SERVICIO) === dim)
+                );
+                const total = rows.reduce((s, r) => s + Number(r.TOTAL_RA || 0), 0);
+                const totalErrores = rows.reduce((s, r) => s + Number(r.TOTAL_ERRORES || 0), 0);
+                const hover = construirDetalleHover(rows);
+                y.push(dias[idx]);
+                x.push(total);
+                custom.push([fecha, totalErrores, hover]);
+            });
+
+            return {
+                type: "bar",
+                orientation: "h",
+                name: dim,
+                x: x,
+                y: y,
+                marker: {color: colores[dim]},
+                customdata: custom,
+                text: x.map(v => v ? fmt(v) : ""),
+                textposition: "inside",
+                insidetextanchor: "middle",
+                textfont: {color: "#fff", size: 10},
+                hovertemplate:
+                    "<b>Día %{y}</b><br>" +
+                    `${modoActual === "modalidad" ? "Modalidad" : "Estado"}: ${dim}<br>` +
+                    "Total RA: %{x:,.0f}<br>" +
+                    "Total errores: %{customdata[1]:,.0f}<br><br>" +
+                    "%{customdata[2]}<extra></extra>"
+            };
+        });
+
+        const alto = Math.max(300, Math.min(680, fechas.length * 24 + 100));
+        Plotly.react(el, traces, {
+            barmode: "stack",
+            margin: {t: 12, b: 55, l: 45, r: 18},
+            height: alto,
+            xaxis: {title: "Total_RA", rangemode: "tozero", tickformat: ",.0f"},
+            yaxis: {
+                title: "Día",
+                type: "category",
+                categoryorder: "array",
+                categoryarray: dias,
+                autorange: "reversed"
+            },
+            legend: {orientation: "h", y: 1.12, x: 0},
+            hoverlabel: {align: "left", namelength: -1},
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            font: {family: "Arial", size: 10, color: "#536276"}
+        }, {responsive: true, displayModeBar: false});
+    }
+
+
+    function dibujarGraficoEstado() {
+        const el = document.getElementById(estadoChartId);
+        if (!detalleEstadosRA.length) {
+            el.innerHTML = '<div class="renteseg-trend-placeholder">No hay registros por estado para el periodo seleccionado.</div>';
+            estadoTraces = [];
+            return;
+        }
+
+        const fechas = [...new Set(detalleEstadosRA.map(r => r.FECHA_PROCESO))].sort();
+        const mismoMes = fechas.length && fechas.every(f => f.substring(0, 7) === fechas[0].substring(0, 7));
+        const categorias = fechas.map(f => {
+            const d = fechaLocal(f);
+            return mismoMes ? String(d.getDate()) : fechaLabel(f);
+        });
+        const estados = [
+            "Activo", "Alta", "Baja", "Con Corte",
+            "Previo Activacion", "Suspendido", "Sin Asignar", "Sin estado"
+        ];
+        const colores = {
+            "Activo": "#168cf0",
+            "Alta": "#172eaa",
+            "Baja": "#e9783d",
+            "Con Corte": "#79008f",
+            "Previo Activacion": "#df4ca3",
+            "Suspendido": "#594080",
+            "Sin Asignar": "#7d8795",
+            "Sin estado": "#aab3bf"
+        };
+
+        estadoTraces = estados.map(estado => {
+            const valores = fechas.map(fecha => {
+                const fila = detalleEstadosRA.find(r =>
+                    r.FECHA_PROCESO === fecha && r.ESTADO_SERVICIO_ACT === estado
+                );
+                const n = fila ? Number(fila.TOTAL_RA || 0) : 0;
+                return n > 0 ? n : null;
+            });
+            return {
+                type: "scatter",
+                mode: "lines+markers+text",
+                name: estado,
+                x: categorias,
+                y: valores,
+                text: valores.map(v => v === null ? "" : fmt(v)),
+                textposition: "top center",
+                textfont: {size: 9, color: "#59677a"},
+                line: {color: colores[estado], width: 1.8},
+                marker: {color: colores[estado], size: 5},
+                connectgaps: false,
+                hovertemplate: `<b>${estado}</b><br>Día: %{x}<br>Total RA: %{y:,.0f}<extra></extra>`
+            };
+        }).filter(trace => trace.y.some(v => v !== null));
+
+        estadoLayout = {
+            margin: {t: 48, b: 55, l: 65, r: 55},
+            height: 330,
+            xaxis: {
+                title: "Día",
+                type: "category",
+                categoryorder: "array",
+                categoryarray: categorias,
+                tickangle: 0,
+                automargin: true
+            },
+            yaxis: {
+                title: "Total_RA",
+                type: "log",
+                automargin: true
+            },
+            legend: {orientation: "h", x: 0, y: 1.18, font: {size: 10}},
+            hovermode: "x unified",
+            hoverlabel: {namelength: -1},
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            font: {family: "Arial", size: 10, color: "#536276"}
+        };
+
+        Plotly.react(el, estadoTraces, estadoLayout, {
+            responsive: true,
+            displayModeBar: false
+        });
+    }
+
+    function abrirGraficoEstadoAmpliado() {
+        if (!estadoTraces.length) return;
+        estadoModal.classList.add("open");
+        estadoModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        const layoutAmpliado = {
+            ...estadoLayout,
+            height: Math.max(500, Math.floor(window.innerHeight * 0.76)),
+            margin: {t: 65, b: 65, l: 85, r: 75},
+            font: {family: "Arial", size: 13, color: "#536276"},
+            legend: {orientation: "h", x: 0, y: 1.15, font: {size: 12}}
+        };
+        Plotly.react(estadoChartModalId, estadoTraces, layoutAmpliado, {
+            responsive: true,
+            displayModeBar: true,
+            displaylogo: false
+        });
+    }
+
+    function cerrarGraficoEstadoAmpliado() {
+        estadoModal.classList.remove("open");
+        estadoModal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+    }
+
+    expandEstado.addEventListener("click", abrirGraficoEstadoAmpliado);
+    closeEstadoModal.addEventListener("click", cerrarGraficoEstadoAmpliado);
+    estadoModal.addEventListener("click", function (event) {
+        if (event.target === estadoModal) cerrarGraficoEstadoAmpliado();
+    });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && estadoModal.classList.contains("open")) {
+            cerrarGraficoEstadoAmpliado();
+        }
+    });
+
+
+    function resumirEstadosDocumento(rows) {
+        const orden = [
+            "Activo", "Alta", "Baja", "Con Corte",
+            "Previo Activacion", "Suspendido", "Sin Asignar", "Sin estado"
+        ];
+        const totales = {};
+        rows.forEach(r => {
+            const estado = r.ESTADO_SERVICIO_ACT || "Sin estado";
+            totales[estado] = (totales[estado] || 0) + Number(r.TOTAL_RA || 0);
+        });
+        return orden
+            .filter(estado => totales[estado] > 0)
+            .map(estado => `${estado}: ${fmt(totales[estado])}`)
+            .join("<br>");
+    }
+
+    function construirDatosDocumento() {
+        const documentos = [
+            "DNI", "RUC", "CE", "PSP",
+            "(En blanco)", "Doc Leg Req Migracion", "Ficticio"
+        ];
+        const colores = {
+            "DNI": "#168cf0",
+            "RUC": "#172eaa",
+            "CE": "#e9783d",
+            "PSP": "#79008f",
+            "(En blanco)": "#df4ca3",
+            "Doc Leg Req Migracion": "#594080",
+            "Ficticio": "#16a34a"
+        };
+
+        const labels = [];
+        const values = [];
+        const customdata = [];
+        const markerColors = [];
+
+        documentos.forEach(documento => {
+            const rows = detalleDocumentosRA.filter(r =>
+                (r.TIPO_DOCUMENTO_LEGAL || "(En blanco)") === documento
+            );
+            const total = rows.reduce((s, r) => s + Number(r.TOTAL_RA || 0), 0);
+            if (total <= 0) return;
+
+            labels.push(documento);
+            values.push(total);
+            customdata.push(resumirEstadosDocumento(rows));
+            markerColors.push(colores[documento]);
+        });
+
+        return {labels, values, customdata, markerColors};
+    }
+
+    function dibujarGraficoDocumento() {
+        const el = document.getElementById(documentoChartId);
+        if (!detalleDocumentosRA.length) {
+            el.innerHTML = '<div class="renteseg-trend-placeholder">No hay registros por tipo de documento para el periodo seleccionado.</div>';
+            return;
+        }
+
+        const datos = construirDatosDocumento();
+        const totalGeneral = datos.values.reduce((s, v) => s + Number(v || 0), 0);
+
+        const trace = {
+            type: "pie",
+            hole: 0.64,
+            sort: false,
+            direction: "clockwise",
+            labels: datos.labels,
+            values: datos.values,
+            customdata: datos.labels.map((label, i) => [
+                label,
+                datos.customdata[i]
+            ]),
+            domain: {x: [0.02, 0.63], y: [0.04, 0.96]},
+            marker: {
+                colors: datos.markerColors,
+                line: {color: "#ffffff", width: 2}
+            },
+            textinfo: "none",
+            hovertemplate:
+                "<b>%{customdata[0]}</b><br>" +
+                "Total RA: %{value:,.0f}<br>" +
+                "Participación: %{percent}<br><br>" +
+                "<b>Estado del servicio:</b><br>%{customdata[1]}<extra></extra>"
+        };
+
+        Plotly.react(el, [trace], {
+            height: 270,
+            margin: {t: 5, b: 5, l: 5, r: 5},
+            showlegend: true,
+            legend: {
+                orientation: "v",
+                x: 0.68,
+                xanchor: "left",
+                y: 0.5,
+                yanchor: "middle",
+                traceorder: "normal",
+                font: {size: 10, color: "#536276"},
+                itemwidth: 30
+            },
+            annotations: [{
+                text: `<b>${fmt(totalGeneral)}</b><br><span style="font-size:9px;color:#8793a3">Total RA</span>`,
+                x: 0.325,
+                y: 0.5,
+                xref: "paper",
+                yref: "paper",
+                showarrow: false,
+                align: "center",
+                font: {size: 12, color: "#263445"}
+            }],
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            font: {family: "Arial", size: 10, color: "#536276"}
+        }, {responsive: true, displayModeBar: false});
+    }
+
+    function abrirGraficoDocumentoAmpliado() {
+        const datos = construirDatosDocumento();
+        if (!datos.values.length) return;
+
+        const totalGeneral = datos.values.reduce((s, v) => s + Number(v || 0), 0);
+
+        documentoModal.classList.add("open");
+        documentoModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+
+        const trace = {
+            type: "pie",
+            hole: 0.64,
+            sort: false,
+            direction: "clockwise",
+            labels: datos.labels,
+            values: datos.values,
+            customdata: datos.labels.map((label, i) => [
+                label,
+                datos.customdata[i]
+            ]),
+            domain: {x: [0.04, 0.66], y: [0.04, 0.96]},
+            marker: {
+                colors: datos.markerColors,
+                line: {color: "#ffffff", width: 2}
+            },
+            textinfo: "none",
+            hovertemplate:
+                "<b>%{customdata[0]}</b><br>" +
+                "Total RA: %{value:,.0f}<br>" +
+                "Participación: %{percent}<br><br>" +
+                "<b>Estado del servicio:</b><br>%{customdata[1]}<extra></extra>"
+        };
+
+        Plotly.react(documentoChartModalId, [trace], {
+            height: Math.max(520, Math.floor(window.innerHeight * 0.76)),
+            margin: {t: 35, b: 35, l: 35, r: 35},
+            showlegend: true,
+            legend: {
+                orientation: "v",
+                x: 0.71,
+                xanchor: "left",
+                y: 0.5,
+                yanchor: "middle",
+                font: {size: 13, color: "#536276"}
+            },
+            annotations: [{
+                text: `<b>${fmt(totalGeneral)}</b><br><span style="font-size:12px;color:#8793a3">Total RA</span>`,
+                x: 0.35,
+                y: 0.5,
+                xref: "paper",
+                yref: "paper",
+                showarrow: false,
+                align: "center",
+                font: {size: 18, color: "#263445"}
+            }],
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            font: {family: "Arial", size: 13, color: "#536276"}
+        }, {responsive: true, displayModeBar: true, displaylogo: false});
+    }
+
+    function cerrarGraficoDocumentoAmpliado() {
+        documentoModal.classList.remove("open");
+        documentoModal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+    }
+
+    expandDocumento.addEventListener("click", abrirGraficoDocumentoAmpliado);
+    closeDocumentoModal.addEventListener("click", cerrarGraficoDocumentoAmpliado);
+    documentoModal.addEventListener("click", function (event) {
+        if (event.target === documentoModal) cerrarGraficoDocumentoAmpliado();
+    });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && documentoModal.classList.contains("open")) {
+            cerrarGraficoDocumentoAmpliado();
+        }
+    });
+
+
+    function dibujarMatrizEstadoDia() {
+        const contenedor = document.getElementById("trend-ra-matriz-contenido");
+        const statusMatriz = document.getElementById("trend-ra-matriz-status");
+
+        if (!detalleMatrizRA.length) {
+            contenedor.className = "renteseg-trend-matriz-empty";
+            contenedor.innerHTML =
+                '<i class="fa-solid fa-table"></i><span>No hay registros para el periodo seleccionado.</span>';
+            statusMatriz.textContent = "Sin datos para mostrar.";
+            return;
+        }
+
+        const ordenEstados = [
+            "Activo", "Baja", "Previo Activacion", "Alta",
+            "Suspendido", "Con Corte", "Sin Asignar", "Sin estado"
+        ];
+        const valores = {};
+        const fechasSet = new Set();
+
+        detalleMatrizRA.forEach(row => {
+            const fecha = String(row.FECHA_PROCESO || "").substring(0, 10);
+            const estado = row.ESTADO_SERVICIO_ACT || "Sin estado";
+            if (!fecha) return;
+            fechasSet.add(fecha);
+            if (!valores[fecha]) valores[fecha] = {};
+            valores[fecha][estado] =
+                (valores[fecha][estado] || 0) + Number(row.TOTAL_RA || 0);
+        });
+
+        const fechas = Array.from(fechasSet).sort();
+        if (!fechas.length) {
+            contenedor.className = "renteseg-trend-matriz-empty";
+            contenedor.textContent = "No hay fechas disponibles.";
+            return;
+        }
+
+        const encontrados = new Set();
+        Object.values(valores).forEach(dia =>
+            Object.keys(dia).forEach(estado => encontrados.add(estado))
+        );
+        const estados = ordenEstados.filter(estado => encontrados.has(estado));
+        encontrados.forEach(estado => {
+            if (!estados.includes(estado)) estados.push(estado);
+        });
+
+        const meses = {};
+        fechas.forEach(fecha => {
+            const key = fecha.substring(0, 7);
+            if (!meses[key]) meses[key] = [];
+            meses[key].push(fecha);
+        });
+
+        const nombreMes = fecha => {
+            const [anio, mes] = fecha.split("-");
+            return new Date(Number(anio), Number(mes) - 1, 1)
+                .toLocaleDateString("es-PE", {month: "long"});
+        };
+        const numero = n => Number(n || 0).toLocaleString("es-PE", {
+            maximumFractionDigits: 0
+        });
+
+        let tabla = '<table class="renteseg-trend-matriz-table"><thead><tr>';
+        tabla += '<th class="estado-col">Mes</th>';
+        Object.keys(meses).forEach(key => {
+            tabla += `<th colspan="${meses[key].length}" style="text-align:center">${nombreMes(meses[key][0])}</th>`;
+        });
+        tabla += '</tr><tr><th class="estado-col">Descripción</th>';
+        fechas.forEach(fecha => {
+            tabla += `<th>${Number(fecha.substring(8, 10))}</th>`;
+        });
+        tabla += '</tr></thead><tbody>';
+
+        estados.forEach(estado => {
+            tabla += `<tr><td class="estado-col">${estado}</td>`;
+            fechas.forEach(fecha => {
+                const valor = Number((valores[fecha] || {})[estado] || 0);
+                tabla += `<td>${valor ? numero(valor) : ""}</td>`;
+            });
+            tabla += '</tr>';
+        });
+
+        tabla += '</tbody><tfoot><tr><td class="estado-col">Total</td>';
+        fechas.forEach(fecha => {
+            const total = estados.reduce(
+                (suma, estado) => suma + Number((valores[fecha] || {})[estado] || 0),
+                0
+            );
+            tabla += `<td>${numero(total)}</td>`;
+        });
+        tabla += '</tr></tfoot></table>';
+
+        contenedor.className = "";
+        contenedor.innerHTML = tabla;
+        statusMatriz.textContent = `${fechas.length} días consultados | ${estados.length} estados`;
+    }
+
+    async function cargar() {
+        if (!desde.value || !hasta.value || desde.value > hasta.value) {
+            status.textContent = "Verifica el rango de fechas.";
+            return;
+        }
+        aplicar.disabled = true;
+        status.textContent = "Consultando Netezza...";
+        state.textContent = "Actualizando";
+
+        try {
+            const qs = new URLSearchParams({desde: desde.value, hasta: hasta.value});
+            const response = await fetch(
+                `{{ url_for('renteseg.tendencia_ra_data') }}?${qs.toString()}`
+            );
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.detail || result.error || "Error al consultar los datos.");
+            }
+
+            detalleRA = result.detalle || [];
+            dibujarGrafico();
+            const responseEstados = await fetch(
+                `{{ url_for('renteseg.tendencia_ra_estado_data') }}?${qs.toString()}`
+            );
+            const resultEstados = await responseEstados.json();
+            if (!responseEstados.ok || !resultEstados.success) {
+                throw new Error(resultEstados.detail || resultEstados.error || "Error al consultar la tendencia por estado.");
+            }
+            detalleEstadosRA = resultEstados.estados || [];
+            dibujarGraficoEstado();
+
+            const responseDocumentos = await fetch(
+                `{{ url_for('renteseg.tendencia_ra_documento_data') }}?${qs.toString()}`
+            );
+            const resultDocumentos = await responseDocumentos.json();
+            if (!responseDocumentos.ok || !resultDocumentos.success) {
+                throw new Error(resultDocumentos.detail || resultDocumentos.error || "Error al consultar la distribución por documento.");
+            }
+            detalleDocumentosRA = resultDocumentos.documentos || [];
+            dibujarGraficoDocumento();
+
+            const responseMatriz = await fetch(
+                `{{ url_for('renteseg.tendencia_ra_matriz_data') }}?${qs.toString()}`
+            );
+            const resultMatriz = await responseMatriz.json();
+            if (!responseMatriz.ok || !resultMatriz.success) {
+                throw new Error(resultMatriz.detail || resultMatriz.error || "Error al consultar la matriz por estado y día.");
+            }
+            detalleMatrizRA = resultMatriz.matriz || [];
+            dibujarMatrizEstadoDia();
+
+            const f1 = desde.value.split("-").reverse().join("/");
+            const f2 = hasta.value.split("-").reverse().join("/");
+            document.getElementById("trend-ra-periodo").textContent =
+                `Periodo: ${f1} al ${f2} | ${detalleRA.length.toLocaleString("es-PE")} filas de detalle`;
+            status.textContent = `${detalleRA.length} registros de detalle recibidos.`;
+            state.textContent = "Datos actualizados";
+        } catch (e) {
+            console.error("Tendencia RENTESEG:", e);
+            status.textContent = e.message;
+            state.textContent = "Error de consulta";
+            document.getElementById(chartId).innerHTML =
+                `<div class="renteseg-trend-placeholder">${String(e.message).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}</div>`;
+        } finally {
+            aplicar.disabled = false;
+        }
+    }
+
+    aplicar.addEventListener("click", cargar);
+
+    // La consulta se dispara al abrir Monitoreo, no al cargar la pestaña inicial.
+    const tabMonitoreo = document.querySelector('.renteseg-tab[data-tab="monitoreo"]');
+    if (tabMonitoreo) {
+        tabMonitoreo.addEventListener("click", function () {
+            if (!detalleRA.length) cargar();
+            setTimeout(() => {
+                const el = document.getElementById(chartId);
+                if (el && el.data) Plotly.Plots.resize(el);
+                const elEstado = document.getElementById(estadoChartId);
+                if (elEstado && elEstado.data) Plotly.Plots.resize(elEstado);
+                const elDocumento = document.getElementById(documentoChartId);
+                if (elDocumento && elDocumento.data) Plotly.Plots.resize(elDocumento);
+            }, 150);
+        });
+    }
+})();
+</script>

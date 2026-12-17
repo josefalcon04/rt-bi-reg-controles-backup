@@ -1,0 +1,160 @@
+.renteseg-container {
+    width: 100%;
+    padding: 18px;
+    color: #263445;
+}
+.renteseg-header {
+    display: flex; align-items: center; gap: 15px;
+    padding: 20px 24px; color: #fff;
+    background: linear-gradient(110deg, #0866e9, #0754c4);
+    border-radius: 12px; box-shadow: 0 3px 9px rgba(20,45,80,.16);
+}
+.renteseg-header-icon {
+    width: 48px; height: 48px; display: grid; place-items: center;
+    border-radius: 12px; background: rgba(255,255,255,.17); font-size: 23px;
+}
+.renteseg-header h1 { margin: 0; font-size: 23px; }
+.renteseg-header p { margin: 5px 0 0; font-size: 13px; opacity: .9; }
+.renteseg-tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; padding: 7px;
+    background: #fff; border: 1px solid #e0e7f0; border-radius: 11px;
+}
+.renteseg-tab {
+    border: 0; border-radius: 8px; padding: 11px 17px;
+    background: transparent; color: #5b6879; cursor: pointer;
+    font-weight: 600; font-size: 13px;
+}
+.renteseg-tab i { margin-right: 7px; }
+.renteseg-tab:hover { background: #edf4ff; color: #0866e9; }
+.renteseg-tab.active { background: #0866e9; color: #fff; }
+.renteseg-panel { display: none; }
+.renteseg-panel.active { display: block; }
+.renteseg-layout { display: block; }
+.renteseg-card, .renteseg-kpi, .renteseg-empty {
+    background: #fff; border: 1px solid #e1e7ef; border-radius: 12px;
+    box-shadow: 0 2px 7px rgba(20,45,80,.07);
+}
+.renteseg-filter-group { margin-bottom: 16px; }
+.renteseg-filter-group label {
+    display: block; margin-bottom: 6px; color: #59677a;
+    font-size: 12px; font-weight: 700;
+}
+.renteseg-filter-group select, .renteseg-filter-group input {
+    width: 100%; min-height: 37px; padding: 7px 9px;
+    border: 1px solid #d9e1ec; border-radius: 7px;
+    background: #fff; color: #263445;
+}
+.renteseg-btn {
+    width: 100%; border: 0; border-radius: 7px; padding: 10px;
+    background: #0866e9; color: #fff; cursor: pointer; font-weight: 600;
+}
+.renteseg-btn:disabled { opacity: .6; cursor: wait; }
+.renteseg-filter-note { margin-top: 12px; color: #8793a3; font-size: 11px; line-height: 1.5; }
+
+.renteseg-filterbar {
+    margin-bottom: 16px;
+    padding: 15px 17px 12px;
+    background: #fff;
+    border: 1px solid #e1e7ef;
+    border-radius: 12px;
+    box-shadow: 0 2px 7px rgba(20,45,80,.07);
+}
+.renteseg-filterbar-title {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.renteseg-filterbar-title h3 {
+    margin: 0;
+    color: #0754c4;
+    font-size: 14px;
+}
+.renteseg-filterbar-title span {
+    color: #8793a3;
+    font-size: 11px;
+}
+.renteseg-filter-controls {
+    display: grid;
+    grid-template-columns: minmax(110px,.8fr) minmax(160px,1.2fr)
+                           minmax(160px,1.2fr) minmax(150px,1fr) auto;
+    align-items: end;
+    gap: 12px;
+}
+.renteseg-filterbar .renteseg-filter-group { margin: 0; }
+.renteseg-filter-action { min-width: 145px; }
+.renteseg-filterbar .renteseg-filter-note { margin-top: 9px; }
+.renteseg-main { min-width: 0; }
+.renteseg-title-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin: 2px 0 15px;
+}
+.renteseg-title-row h2 { margin: 0; font-size: 20px; }
+.renteseg-title-row p { margin: 5px 0 0; color: #7b8797; font-size: 12px; }
+.renteseg-status {
+    white-space: nowrap; padding: 6px 10px; border-radius: 20px;
+    background: #edf4ff; color: #0754c4; font-size: 11px; font-weight: 700;
+}
+.renteseg-kpis {
+    display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 12px; margin-bottom: 14px;
+}
+.renteseg-kpi { padding: 15px; }
+.renteseg-kpi span, .renteseg-kpi small { display: block; }
+.renteseg-kpi span { color: #718096; font-size: 12px; }
+.renteseg-kpi strong { display: block; margin: 9px 0 5px; color: #0754c4; font-size: 25px; }
+.renteseg-kpi small { color: #9aa5b3; font-size: 10px; }
+.renteseg-charts {
+    display: grid; grid-template-columns: 1fr 1.65fr;
+    gap: 13px; margin-bottom: 14px;
+}
+.renteseg-card { min-width: 0; padding: 16px; }
+.renteseg-card h3 { margin: 0 0 13px; font-size: 14px; }
+.renteseg-chart { width: 100%; min-height: 245px; }
+.renteseg-chart-wide { min-height: 245px; }
+.renteseg-detail { margin-bottom: 10px; }
+.renteseg-detail-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.renteseg-detail-header span { color: #8793a3; font-size: 11px; }
+.renteseg-matriz-wrap { width: 100%; overflow: auto; max-height: 560px; }
+.renteseg-table { width: 100%; border-collapse: collapse; font-size: 11px; white-space: nowrap; }
+.renteseg-table th, .renteseg-table td {
+    padding: 7px 8px; text-align: center; border-bottom: 1px solid #e5eaf1;
+}
+.renteseg-table thead th {
+    position: sticky; top: 0; z-index: 2; background: #f3f7fc; color: #536276;
+}
+.renteseg-table th small { display: block; font-size: 9px; font-weight: 400; }
+.renteseg-table .campo-col {
+    position: sticky; left: 0; z-index: 1; min-width: 220px;
+    max-width: 300px; text-align: left; white-space: normal;
+    background: #fff;
+}
+.renteseg-table thead .campo-col { z-index: 3; background: #f3f7fc; }
+.renteseg-table .total-col { background: #edf4ff; font-weight: 700; }
+.renteseg-table tbody tr:nth-child(even) td { background: #f8fafc; }
+.renteseg-table tbody tr:nth-child(even) .campo-col { background: #f8fafc; }
+.renteseg-table td.celda-con-valor { color: #0754c4; font-weight: 700; }
+.renteseg-table tfoot td { background: #eaf2ff; font-weight: 700; }
+.renteseg-empty-data, .renteseg-loading {
+    padding: 35px 15px; text-align: center; color: #8793a3; font-size: 13px;
+}
+.renteseg-empty {
+    min-height: 260px; padding: 35px; text-align: center;
+}
+.renteseg-empty > i { color: #0866e9; font-size: 30px; }
+.renteseg-empty h2 { margin: 13px 0 7px; }
+.renteseg-empty p { color: #7b8797; font-size: 13px; }
+@media (max-width: 1050px) {
+    .renteseg-filter-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .renteseg-filter-action { min-width: 0; }
+    .renteseg-charts { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+    .renteseg-container { padding: 10px; }
+    .renteseg-filter-controls { grid-template-columns: 1fr; }
+    .renteseg-filterbar-title { align-items: flex-start; flex-direction: column; gap: 4px; }
+    .renteseg-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .renteseg-title-row { align-items: flex-start; flex-direction: column; }
+}

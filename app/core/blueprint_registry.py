@@ -28,6 +28,7 @@ from app.modulos.administracion.accesos_usuario import accesos_usuario_bp
 from app.modulos.ia_observabilidad.ia_observabilidad import ia_observabilidad_bp
 from app.modulos.monitoreo.trafico import monitoreo_trafico_bp
 from app.modulos.devoluciones.devoluciones_fija import devoluciones_fijas_bp  # Importa el blueprint desde devoluciones_fija.py
+from app.modulos.renteseg import renteseg_bp  # Importa el blueprint desde renteseg.py
 
 # Registra los blueprints
 def register_blueprints(app):
@@ -61,3 +62,4 @@ def register_blueprints(app):
     app.register_blueprint(accesos_usuario_bp)
     app.register_blueprint(ia_observabilidad_bp)
     app.register_blueprint(monitoreo_trafico_bp)
+    app.register_blueprint(renteseg_bp)  # Registra el blueprint de RENTESEG
