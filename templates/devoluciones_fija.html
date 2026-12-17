@@ -1,0 +1,1269 @@
+
+{% extends "base.html" %}
+
+{% block contenido %}
+
+<style>
+    .df-container {
+        padding: 22px;
+        color: #263449;
+    }
+
+    .df-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .df-header h2 {
+        font-size: 25px;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .df-subtitle {
+        color: #7b8798;
+        font-size: 13px;
+    }
+
+    .df-card {
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 13px;
+        padding: 19px;
+        height: 100%;
+        box-shadow: 0 3px 12px rgba(20,40,70,.035);
+    }
+
+    .df-kpi-label {
+        font-size: 12px;
+        color: #7b8798;
+        font-weight: 650;
+        text-transform: uppercase;
+    }
+
+    .df-kpi-value {
+        font-size: 25px;
+        font-weight: 750;
+        margin-top: 12px;
+        color: #263449;
+        overflow-wrap: anywhere;
+    }
+
+    .df-kpi-icon {
+        font-size: 21px;
+        margin-top: 12px;
+    }
+
+    .df-filter {
+        background: #fff;
+        padding: 17px;
+        border: 1px solid #e8edf3;
+        border-radius: 13px;
+        margin-bottom: 20px;
+    }
+
+    .df-section-title {
+        font-size: 15px;
+        font-weight: 750;
+        margin-bottom: 17px;
+    }
+
+    .df-chart {
+        position: relative;
+        height: 310px;
+    }
+
+    .df-chart-small {
+        height: 285px;
+    }
+
+    .df-table th {
+        font-size: 11px;
+        color: #64748b;
+        white-space: nowrap;
+        background: #f6f8fb;
+    }
+
+    .df-table td {
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .df-footer {
+        color: #94a3b8;
+        font-size: 11px;
+        margin-top: 16px;
+    }
+
+    @media(max-width:768px) {
+        .df-container {
+            padding: 12px;
+        }
+
+        .df-kpi-value {
+            font-size: 21px;
+        }
+
+        .df-chart {
+            height: 260px;
+        }
+    }
+</style>
+
+
+<div class="df-container">
+
+    <!-- ENCABEZADO -->
+
+    <div class="df-header">
+
+        <div>
+            <h2>
+                <i class="fa-solid fa-house text-primary"></i>
+                Devoluciones Fijas
+            </h2>
+
+            <div class="df-subtitle">
+                Seguimiento, trazabilidad y análisis
+                de devoluciones de servicios fijos
+            </div>
+        </div>
+
+        <span class="badge bg-primary p-2">
+            <i class="fa-solid fa-database"></i>
+            TERADATA
+        </span>
+
+    </div>
+
+
+    <!-- FILTROS -->
+
+    <div class="df-filter">
+
+        <div class="row align-items-end g-3">
+
+            <div class="col-md-3">
+
+                <label class="form-label small fw-bold">
+                    Fecha desde
+                </label>
+
+                <input
+                    type="date"
+                    class="form-control"
+                    id="fechaDesde"
+                >
+
+            </div>
+
+            <div class="col-md-3">
+
+                <label class="form-label small fw-bold">
+                    Fecha hasta
+                </label>
+
+                <input
+                    type="date"
+                    class="form-control"
+                    id="fechaHasta"
+                >
+
+            </div>
+
+            <div class="col-md-3">
+
+                <button
+                    class="btn btn-primary w-100"
+                    id="btnConsultar"
+                    onclick="cargarDatos()"
+                >
+                    <i class="fa-solid fa-filter"></i>
+                    Consultar
+                </button>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <button
+                    class="btn btn-outline-secondary w-100"
+                    onclick="limpiarFiltros()"
+                >
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Últimos 12 meses
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="mt-2 d-flex justify-content-between flex-wrap gap-2">
+
+            <small class="text-muted" id="estadoConsulta">
+                Preparando consulta...
+            </small>
+
+            <small class="fw-semibold text-primary"
+                   id="modoGrafico">
+                Vista mensual
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- KPI OPERATIVOS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+            <div class="df-card">
+                <div class="df-kpi-label">Tickets</div>
+                <div class="df-kpi-value" id="kpiTickets">0</div>
+                <div class="df-kpi-icon text-primary">
+                    <i class="fa-solid fa-ticket"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="df-card">
+                <div class="df-kpi-label">Registros</div>
+                <div class="df-kpi-value" id="kpiRegistros">0</div>
+                <div class="df-kpi-icon text-info">
+                    <i class="fa-solid fa-file-lines"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="df-card">
+                <div class="df-kpi-label">Servicios encontrados</div>
+                <div class="df-kpi-value" id="kpiEncontrados">0</div>
+                <div class="df-kpi-icon text-success">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="df-card">
+                <div class="df-kpi-label">Servicios por devolver</div>
+                <div class="df-kpi-value" id="kpiPorDevolver">0</div>
+                <div class="df-kpi-icon text-warning">
+                    <i class="fa-solid fa-rotate"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- KPI MONETARIOS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+            <div class="df-card">
+                <div class="df-kpi-label">Monto por devolver</div>
+                <div class="df-kpi-value text-primary"
+                     id="kpiMontoPorDevolver">S/ 0.00</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="df-card">
+                <div class="df-kpi-label">Monto devuelto</div>
+                <div class="df-kpi-value text-success"
+                     id="kpiMontoDevuelto">S/ 0.00</div>
+                <small class="text-muted">
+                    Cantidad:
+                    <span id="kpiCantidadDevuelto">0</span>
+                </small>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="df-card">
+                <div class="df-kpi-label">Monto rechazado</div>
+                <div class="df-kpi-value text-danger"
+                     id="kpiMontoRechazado">S/ 0.00</div>
+                <small class="text-muted">
+                    Cantidad:
+                    <span id="kpiCantidadRechazado">0</span>
+                </small>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="df-card">
+                <div class="df-kpi-label">Monto pendiente*</div>
+                <div class="df-kpi-value text-warning"
+                     id="kpiMontoPendiente">S/ 0.00</div>
+                <small class="text-muted">
+                    Cantidad:
+                    <span id="kpiCantidadPendiente">0</span>
+                </small>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- EVOLUCION -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12">
+
+            <div class="df-card">
+
+                <div class="d-flex justify-content-between
+                            align-items-center flex-wrap gap-2">
+
+                    <div class="df-section-title mb-3"
+                         id="tituloEvolucion">
+
+                        <i class="fa-solid fa-chart-line text-primary"></i>
+                        Evolución mensual de devoluciones
+
+                    </div>
+
+                </div>
+
+                <div class="df-chart">
+                    <canvas id="graficoEvolucion"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DISTRIBUCIONES -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-6">
+
+            <div class="df-card">
+
+                <div class="df-section-title">
+                    <i class="fa-solid fa-chart-pie text-primary"></i>
+                    Distribución de resultados
+                </div>
+
+                <div class="df-chart df-chart-small">
+                    <canvas id="graficoResultados"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-6">
+
+            <div class="df-card">
+
+                <div class="df-section-title">
+                    <i class="fa-solid fa-chart-bar text-primary"></i>
+                    Causas de no devolución
+                </div>
+
+                <div class="df-chart df-chart-small">
+                    <canvas id="graficoCausas"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DETALLE -->
+
+    <div class="df-card">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-3">
+
+            <div class="df-section-title mb-0">
+                <i class="fa-solid fa-table text-primary"></i>
+                Trazabilidad por ticket
+            </div>
+
+            <input
+                type="text"
+                class="form-control"
+                id="buscarTicket"
+                placeholder="Buscar ticket..."
+                style="max-width:250px"
+                oninput="filtrarTabla()"
+            >
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover df-table">
+
+                <thead>
+                    <tr>
+                        <th>TICKET</th>
+                        <th>PERIODO</th>
+                        <th>FECHA PROCESO</th>
+                        <th>REGISTROS</th>
+                        <th>SERVICIOS</th>
+                        <th>ENCONTRADOS</th>
+                        <th>POR DEVOLVER</th>
+                        <th>MONTO POR DEVOLVER</th>
+                        <th>DEVUELTOS</th>
+                        <th>RECHAZADOS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaDetalle">
+
+                    <tr>
+                        <td colspan="10"
+                            class="text-center p-4">
+                            Cargando información...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mt-3">
+
+            <small class="text-muted" id="infoTabla">
+                0 registros
+            </small>
+
+            <div class="btn-group">
+
+                <button
+                    class="btn btn-sm btn-outline-primary"
+                    onclick="cambiarPagina(-1)"
+                    id="btnAnterior">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+
+                <button
+                    class="btn btn-sm btn-outline-primary"
+                    id="numeroPagina"
+                    disabled>
+                    1
+                </button>
+
+                <button
+                    class="btn btn-sm btn-outline-primary"
+                    onclick="cambiarPagina(1)"
+                    id="btnSiguiente">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="df-footer">
+        * El monto pendiente es referencial y debe validarse
+        con las reglas de negocio.
+    </div>
+
+</div>
+
+
+<!-- CHART.JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+
+<script>
+
+// ======================================================
+// VARIABLES
+// ======================================================
+
+let datosDashboard = [];
+
+let paginaActual = 1;
+
+const registrosPorPagina = 15;
+
+let chartEvolucion = null;
+let chartResultados = null;
+let chartCausas = null;
+
+
+// ======================================================
+// FORMATO
+// ======================================================
+
+function formatoNumero(valor) {
+
+    return Number(valor || 0).toLocaleString("es-PE");
+
+}
+
+
+function formatoMonto(valor) {
+
+    return "S/ " + Number(valor || 0).toLocaleString(
+        "es-PE",
+        {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }
+    );
+
+}
+
+
+function escaparHTML(valor) {
+
+    return String(valor ?? "").replace(
+        /[&<>"']/g,
+        caracter => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[caracter]
+    );
+
+}
+
+
+// ======================================================
+// FECHAS
+// ======================================================
+
+function inicializarFechas() {
+
+    const hoy = new Date();
+
+    const desde = new Date();
+
+    desde.setMonth(desde.getMonth() - 12);
+
+    document.getElementById("fechaDesde").value =
+        desde.toISOString().slice(0, 10);
+
+    document.getElementById("fechaHasta").value =
+        hoy.toISOString().slice(0, 10);
+
+}
+
+
+function limpiarFiltros() {
+
+    inicializarFechas();
+
+    cargarDatos();
+
+}
+
+
+// ======================================================
+// DETERMINAR TIPO DE GRAFICO
+// ======================================================
+
+function esVistaDiaria() {
+
+    const desde = document.getElementById(
+        "fechaDesde"
+    ).value;
+
+    const hasta = document.getElementById(
+        "fechaHasta"
+    ).value;
+
+    return desde && hasta &&
+        desde.substring(0, 7) === hasta.substring(0, 7);
+
+}
+
+
+// ======================================================
+// CONSULTA TERADATA
+// ======================================================
+
+async function cargarDatos() {
+
+    const desde = document.getElementById(
+        "fechaDesde"
+    ).value;
+
+    const hasta = document.getElementById(
+        "fechaHasta"
+    ).value;
+
+    if (desde && hasta && desde > hasta) {
+
+        alert("La fecha inicial no puede ser mayor que la final.");
+
+        return;
+
+    }
+
+    const boton = document.getElementById(
+        "btnConsultar"
+    );
+
+    boton.disabled = true;
+
+    boton.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Consultando...';
+
+    document.getElementById(
+        "estadoConsulta"
+    ).textContent = "Consultando información en Teradata...";
+
+    try {
+
+        const parametros = new URLSearchParams();
+
+        if (desde) parametros.set("desde", desde);
+
+        if (hasta) parametros.set("hasta", hasta);
+
+        const response = await fetch(
+            "/devoluciones/fijas/data?" +
+            parametros.toString()
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error || "Error al consultar Teradata"
+            );
+
+        }
+
+        datosDashboard = data.detalle || [];
+
+        actualizarKPIs(data.kpis || {});
+
+        actualizarGraficos(data);
+
+        paginaActual = 1;
+
+        renderizarTabla();
+
+        document.getElementById(
+            "estadoConsulta"
+        ).textContent =
+            `Consulta exitosa · ${formatoNumero(data.total_filas)} filas encontradas`;
+
+        if (data.detalle_limitado) {
+
+            document.getElementById(
+                "estadoConsulta"
+            ).textContent +=
+                " · La tabla muestra los últimos 500 registros.";
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById(
+            "estadoConsulta"
+        ).textContent = error.message;
+
+        document.getElementById(
+            "tablaDetalle"
+        ).innerHTML = `
+            <tr>
+                <td colspan="10" class="text-center text-danger p-4">
+                    ${escaparHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+    } finally {
+
+        boton.disabled = false;
+
+        boton.innerHTML =
+            '<i class="fa-solid fa-filter"></i> Consultar';
+
+    }
+
+}
+
+
+// ======================================================
+// ACTUALIZAR KPI
+// ======================================================
+
+function actualizarKPIs(k) {
+
+    document.getElementById("kpiTickets").textContent =
+        formatoNumero(k.tickets);
+
+    document.getElementById("kpiRegistros").textContent =
+        formatoNumero(k.registros);
+
+    document.getElementById("kpiEncontrados").textContent =
+        formatoNumero(k.servicios_encontrados);
+
+    document.getElementById("kpiPorDevolver").textContent =
+        formatoNumero(k.servicios_devolver);
+
+    document.getElementById("kpiMontoPorDevolver").textContent =
+        formatoMonto(k.monto_por_devolver);
+
+    document.getElementById("kpiMontoDevuelto").textContent =
+        formatoMonto(k.monto_devuelto);
+
+    document.getElementById("kpiMontoRechazado").textContent =
+        formatoMonto(k.monto_rechazado);
+
+    document.getElementById("kpiMontoPendiente").textContent =
+        formatoMonto(k.monto_pendiente);
+
+    document.getElementById("kpiCantidadDevuelto").textContent =
+        formatoNumero(k.cantidad_devuelto);
+
+    document.getElementById("kpiCantidadRechazado").textContent =
+        formatoNumero(k.cantidad_rechazado);
+
+    document.getElementById("kpiCantidadPendiente").textContent =
+        formatoNumero(k.pendientes);
+
+}
+
+
+// ======================================================
+// GRAFICOS
+// ======================================================
+
+function actualizarGraficos(data) {
+
+    if (typeof Chart === "undefined") {
+
+        console.error("Chart.js no está disponible.");
+
+        return;
+
+    }
+
+    const diario = esVistaDiaria();
+
+    // Seleccionar evolución diaria o mensual
+    const evolucion = diario
+        ? (data.evolucion_diaria || [])
+        : (data.evolucion || []);
+
+    const resultados = data.resultados || [];
+
+    const causas = data.causas || [];
+
+
+    // TITULO DINAMICO
+
+    document.getElementById(
+        "tituloEvolucion"
+    ).innerHTML = diario
+        ? '<i class="fa-solid fa-chart-line text-primary"></i> Evolución diaria de devoluciones'
+        : '<i class="fa-solid fa-chart-line text-primary"></i> Evolución mensual de devoluciones';
+
+
+    document.getElementById(
+        "modoGrafico"
+    ).textContent = diario
+        ? "Vista diaria"
+        : "Vista mensual";
+
+
+    // EVOLUCION
+
+    if (chartEvolucion) {
+
+        chartEvolucion.destroy();
+
+    }
+
+    const etiquetas = evolucion.map(item => {
+
+        if (diario) {
+
+            const partes = item.fecha.split("-");
+
+            return partes[2] + "/" + partes[1];
+
+        }
+
+        return item.periodo;
+
+    });
+
+
+    chartEvolucion = new Chart(
+        document.getElementById("graficoEvolucion"),
+        {
+
+            type: "line",
+
+            data: {
+
+                labels: etiquetas,
+
+                datasets: [
+
+                    {
+                        label: "Por devolver",
+
+                        data: evolucion.map(
+                            x => Number(x.MONTO_POR_DEVOLVER || 0)
+                        ),
+
+                        borderColor: "#2563eb",
+
+                        backgroundColor: "rgba(37,99,235,.10)",
+
+                        borderWidth: 2.5,
+
+                        pointRadius: diario ? 3 : 4,
+
+                        pointHoverRadius: 7,
+
+                        fill: true,
+
+                        tension: 0.35
+                    },
+
+                    {
+                        label: "Devuelto",
+
+                        data: evolucion.map(
+                            x => Number(x.MONTO_DEVUELTO || 0)
+                        ),
+
+                        borderColor: "#10b981",
+
+                        backgroundColor: "rgba(16,185,129,.08)",
+
+                        borderWidth: 2.5,
+
+                        pointRadius: diario ? 3 : 4,
+
+                        pointHoverRadius: 7,
+
+                        fill: true,
+
+                        tension: 0.35
+                    },
+
+                    {
+                        label: "Rechazado",
+
+                        data: evolucion.map(
+                            x => Number(x.MONTO_RECHAZADO || 0)
+                        ),
+
+                        borderColor: "#ef4444",
+
+                        backgroundColor: "rgba(239,68,68,.06)",
+
+                        borderWidth: 2.5,
+
+                        pointRadius: diario ? 3 : 4,
+
+                        pointHoverRadius: 7,
+
+                        fill: true,
+
+                        tension: 0.35
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function(context) {
+
+                                return context.dataset.label +
+                                    ": " + formatoMonto(context.raw);
+
+                            }
+
+                        }
+
+                    }
+
+                },
+
+                scales: {
+
+                    x: {
+
+                        ticks: {
+
+                            autoSkip: true,
+
+                            maxTicksLimit: diario ? 20 : 15,
+
+                            maxRotation: 45,
+
+                            minRotation: 0
+
+                        }
+
+                    },
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            callback: value =>
+                                "S/ " + formatoNumero(value)
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    );
+
+
+    // DISTRIBUCION DE RESULTADOS
+
+    if (chartResultados) {
+        chartResultados.destroy();
+    }
+
+    chartResultados = new Chart(
+        document.getElementById("graficoResultados"),
+        {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: resultados.map(x => x.estado),
+
+                datasets: [{
+
+                    data: resultados.map(x => x.cantidad),
+
+                    backgroundColor: [
+                        "#10b981",
+                        "#ef4444",
+                        "#f59e0b"
+                    ],
+
+                    borderWidth: 2
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    }
+
+                },
+
+                cutout: "65%"
+
+            }
+
+        }
+
+    );
+
+
+    // CAUSAS DE NO DEVOLUCION
+
+    if (chartCausas) {
+        chartCausas.destroy();
+    }
+
+    chartCausas = new Chart(
+        document.getElementById("graficoCausas"),
+        {
+
+            type: "bar",
+
+            data: {
+
+                labels: causas.map(x => x.causa),
+
+                datasets: [{
+
+                    label: "Cantidad",
+
+                    data: causas.map(x => x.cantidad),
+
+                    backgroundColor: "#64748b",
+
+                    borderRadius: 6
+
+                }]
+
+            },
+
+            options: {
+
+                indexAxis: "y",
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                },
+
+                scales: {
+
+                    x: {
+                        beginAtZero: true
+                    }
+
+                }
+
+            }
+
+        }
+
+    );
+
+}
+
+
+// ======================================================
+// TABLA DE TRAZABILIDAD
+// ======================================================
+
+function filtrarTabla() {
+
+    paginaActual = 1;
+
+    renderizarTabla();
+
+}
+
+
+function obtenerFiltrados() {
+
+    const texto = document.getElementById(
+        "buscarTicket"
+    ).value.toLowerCase().trim();
+
+    return datosDashboard.filter(item => {
+
+        return String(
+            item.NRO_TICKET ?? ""
+        ).toLowerCase().includes(texto);
+
+    });
+
+}
+
+
+function renderizarTabla() {
+
+    const filtrados = obtenerFiltrados();
+
+    const total = filtrados.length;
+
+    const totalPaginas = Math.max(
+        1,
+        Math.ceil(total / registrosPorPagina)
+    );
+
+    paginaActual = Math.min(
+        paginaActual,
+        totalPaginas
+    );
+
+    const inicio = (
+        paginaActual - 1
+    ) * registrosPorPagina;
+
+    const pagina = filtrados.slice(
+        inicio,
+        inicio + registrosPorPagina
+    );
+
+    const tabla = document.getElementById(
+        "tablaDetalle"
+    );
+
+    if (pagina.length === 0) {
+
+        tabla.innerHTML = `
+            <tr>
+                <td colspan="10" class="text-center text-muted p-4">
+                    No se encontraron registros.
+                </td>
+            </tr>
+        `;
+
+    } else {
+
+        tabla.innerHTML = pagina.map(item => `
+
+            <tr>
+
+                <td class="fw-bold">
+                    ${escaparHTML(item.NRO_TICKET)}
+                </td>
+
+                <td>
+                    ${escaparHTML(item.PERIODO)}
+                </td>
+
+                <td>
+                    ${escaparHTML(item.FECHA_PROCESO)}
+                </td>
+
+                <td>
+                    ${formatoNumero(item.REGISTROS)}
+                </td>
+
+                <td>
+                    ${formatoNumero(item.NUM_SERVICIOS)}
+                </td>
+
+                <td class="text-success fw-bold">
+                    ${formatoNumero(item.SERVICIOS_ENCONTRADOS)}
+                </td>
+
+                <td>
+                    ${formatoNumero(item.SERVICIOS_DEVOLVER)}
+                </td>
+
+                <td class="fw-bold">
+                    ${formatoMonto(item.MONTO_POR_DEVOLVER)}
+                </td>
+
+                <td class="text-success">
+                    ${formatoNumero(item.CANTIDAD_DEVUELTO)}
+                </td>
+
+                <td class="text-danger">
+                    ${formatoNumero(item.CANTIDAD_RECHAZADO)}
+                </td>
+
+            </tr>
+
+        `).join("");
+
+    }
+
+    document.getElementById(
+        "infoTabla"
+    ).textContent =
+        `Mostrando ${total === 0 ? 0 : inicio + 1} - ${
+            Math.min(inicio + registrosPorPagina, total)
+        } de ${formatoNumero(total)} registros`;
+
+    document.getElementById(
+        "numeroPagina"
+    ).textContent =
+        `${paginaActual} / ${totalPaginas}`;
+
+    document.getElementById(
+        "btnAnterior"
+    ).disabled = paginaActual <= 1;
+
+    document.getElementById(
+        "btnSiguiente"
+    ).disabled = paginaActual >= totalPaginas;
+
+}
+
+
+function cambiarPagina(direccion) {
+
+    paginaActual += direccion;
+
+    renderizarTabla();
+
+}
+
+
+// ======================================================
+// INICIO
+// ======================================================
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        inicializarFechas();
+
+        cargarDatos();
+
+    }
+);
+
+</script>
+
+{% endblock %}

@@ -102,12 +102,12 @@ def obtener_menus_usuario(id_usuario):
             id_usuario
         )
 
+        
         # ==========================================
         # CONSTRUCCIÓN DE MENÚS
         # ==========================================
 
         todos = []
-
         favoritos = []
 
         for fila in filas:
@@ -116,91 +116,120 @@ def obtener_menus_usuario(id_usuario):
 
             es_externo = (
                 url.startswith("http://")
-                or
-                url.startswith("https://")
+                or url.startswith("https://")
             )
 
             menu = {
-
                 "id_menu": fila[0],
-
                 "nombre": fila[1],
-
                 "url": url,
-
                 "blueprint": fila[3],
-
                 "icono": fila[4],
-
                 "orden": fila[5],
-
                 "padre": fila[6],
-
                 "id_permiso": fila[7],
-
                 "es_externo": es_externo,
-
-                "favorito": (
-                    fila[0]
-                    in favoritos_usuario
-                ),
-
+                "favorito": fila[0] in favoritos_usuario,
                 "hijos": []
-
             }
 
             todos.append(menu)
 
             if menu["favorito"]:
-
                 favoritos.append(menu)
 
         # ==========================================
-        # MENÚS PRINCIPALES
+        # ÍNDICE DE MENÚS POR ID
+        # ==========================================
+
+        menus_por_id = {
+            menu["id_menu"]: menu
+            for menu in todos
+        }
+
+        # ==========================================
+        # CONSTRUCCIÓN JERÁRQUICA
+        # SOPORTA MÚLTIPLES NIVELES
         # ==========================================
 
         menus = []
 
         for menu in todos:
 
-            if menu["padre"] == 0:
+            id_padre = menu["padre"]
+
+            # Menús principales
+            if id_padre == 0:
 
                 menus.append(menu)
 
-        # ==========================================
-        # SUBMENÚS
-        # ==========================================
+            else:
 
-        for menu in todos:
+                # Buscar el padre, independientemente
+                # del nivel en el que se encuentre.
+                padre = menus_por_id.get(id_padre)
 
-            if menu["padre"] != 0:
+                if padre:
 
-                for padre in menus:
+                    padre["hijos"].append(menu)
 
-                    if (
-                        padre["id_menu"]
-                        == menu["padre"]
-                    ):
+                else:
 
-                        padre["hijos"].append(
-                            menu
-                        )
-
-                        break
+                    print(
+                        "[MENU SERVICE] Padre no encontrado:",
+                        menu["nombre"],
+                        "| ID PADRE:",
+                        id_padre
+                    )
 
         # ==========================================
-        # ORDENAR HIJOS
+        # ORDENAMIENTO RECURSIVO
         # ==========================================
 
-        for padre in menus:
+        def ordenar_menus(lista):
 
-            padre["hijos"].sort(
+            lista.sort(
                 key=lambda x: (
                     x["orden"]
                     if x["orden"] is not None
-                    else 999999
+                    else 999999,
+                    x["id_menu"]
                 )
             )
+
+            for menu in lista:
+
+                if menu["hijos"]:
+
+                    ordenar_menus(menu["hijos"])
+
+        ordenar_menus(menus)
+
+        # ==========================================
+        # LOG DE CONTROL
+        # ==========================================
+
+        def mostrar_jerarquia(lista, nivel=0):
+
+            for menu in lista:
+
+                print(
+                    "  " * nivel,
+                    menu["nombre"],
+                    "| ID:",
+                    menu["id_menu"]
+                )
+
+                mostrar_jerarquia(
+                    menu["hijos"],
+                    nivel + 1
+                )
+
+        print("========== JERARQUÍA DE MENÚS ==========")
+
+        mostrar_jerarquia(menus)
+
+        print("========================================")
 
         return menus, favoritos
 

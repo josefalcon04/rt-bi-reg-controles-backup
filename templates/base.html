@@ -195,159 +195,88 @@
         </div>
 
 
-        <ul class="sidebar-menu">
+        <!-- =================================================
+             MÓDULOS - MENÚ JERÁRQUICO
+             ================================================= -->
 
+        {% macro render_menu_items(items) %}
 
-            {% for menu in menus %}
-
+            {% for menu in items %}
 
                 {% if menu.hijos %}
 
+                    <li class="submenu">
 
-                <!-- =========================================
-                     SUBMENÚ
-                     ========================================= -->
+                        <a href="#"
+                           class="submenu-toggle">
 
-                <li class="submenu">
+                            <div class="menu-left">
 
-                    <a
-                        href="#"
-                        class="submenu-toggle"
-                    >
+                                <i class="{{ menu.icono }}"></i>
 
-                        <div class="menu-left">
+                                <span>{{ menu.nombre }}</span>
 
-                            <i class="{{ menu.icono }}"></i>
+                            </div>
 
-                            <span>
-                                {{ menu.nombre }}
-                            </span>
+                            <i class="fa-solid fa-chevron-down flecha"></i>
 
-                        </div>
+                        </a>
 
+                        <ul class="submenu-content">
 
-                        <i
-                            class="fa-solid fa-chevron-down flecha"
-                        ></i>
+                            {{ render_menu_items(menu.hijos) }}
 
-                    </a>
+                        </ul>
 
-
-                    <ul class="submenu-content">
-
-
-                        {% for hijo in menu.hijos %}
-
-                        <li>
-
-                            <a
-                                href="{{ hijo.url }}"
-
-                                {% if hijo.es_externo %}
-
-                                target="_blank"
-                                rel="noopener noreferrer"
-
-                                {% endif %}
-                            >
-
-                                <div class="menu-left">
-
-                                    <i class="{{ hijo.icono }}"></i>
-
-                                    <span>
-                                        {{ hijo.nombre }}
-                                    </span>
-
-                                </div>
-
-
-                                {% if hijo.favorito %}
-
-                                <i
-                                    class="fa-solid fa-star favorito"
-                                    data-menu="{{ hijo.id_menu }}"
-                                ></i>
-
-                                {% else %}
-
-                                <i
-                                    class="fa-regular fa-star favorito"
-                                    data-menu="{{ hijo.id_menu }}"
-                                ></i>
-
-                                {% endif %}
-
-                            </a>
-
-                        </li>
-
-                        {% endfor %}
-
-
-                    </ul>
-
-                </li>
-
+                    </li>
 
                 {% else %}
 
+                    <li>
 
-                <!-- =========================================
-                     MENÚ SIMPLE
-                     ========================================= -->
+                        <a href="{{ menu.url }}"
 
-                <li>
+                            {% if menu.es_externo %}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            {% endif %}>
 
-                    <a
-                        href="{{ menu.url }}"
+                            <div class="menu-left">
 
-                        {% if menu.es_externo %}
+                                <i class="{{ menu.icono }}"></i>
 
-                        target="_blank"
-                        rel="noopener noreferrer"
+                                <span>{{ menu.nombre }}</span>
 
-                        {% endif %}
-                    >
+                            </div>
 
-                        <div class="menu-left">
+                            {% if menu.favorito %}
 
-                            <i class="{{ menu.icono }}"></i>
+                                <i class="fa-solid fa-star favorito"
+                                   data-menu="{{ menu.id_menu }}">
+                                </i>
 
-                            <span>
-                                {{ menu.nombre }}
-                            </span>
+                            {% else %}
 
-                        </div>
+                                <i class="fa-regular fa-star favorito"
+                                   data-menu="{{ menu.id_menu }}">
+                                </i>
 
+                            {% endif %}
 
-                        {% if menu.favorito %}
+                        </a>
 
-                        <i
-                            class="fa-solid fa-star favorito"
-                            data-menu="{{ menu.id_menu }}"
-                        ></i>
-
-                        {% else %}
-
-                        <i
-                            class="fa-regular fa-star favorito"
-                            data-menu="{{ menu.id_menu }}"
-                        ></i>
-
-                        {% endif %}
-
-
-                    </a>
-
-                </li>
-
+                    </li>
 
                 {% endif %}
 
-
             {% endfor %}
 
+        {% endmacro %}
+
+
+        <ul class="sidebar-menu">
+
+            {{ render_menu_items(menus) }}
 
         </ul>
 

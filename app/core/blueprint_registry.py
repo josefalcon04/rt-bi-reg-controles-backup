@@ -27,6 +27,7 @@ from app.modulos.administracion.roles_permisos import roles_permisos_bp
 from app.modulos.administracion.accesos_usuario import accesos_usuario_bp
 from app.modulos.ia_observabilidad.ia_observabilidad import ia_observabilidad_bp
 from app.modulos.monitoreo.trafico import monitoreo_trafico_bp
+from app.modulos.devoluciones.devoluciones_fija import devoluciones_fijas_bp  # Importa el blueprint desde devoluciones_fija.py
 
 # Registra los blueprints
 def register_blueprints(app):
@@ -45,6 +46,7 @@ def register_blueprints(app):
     app.register_blueprint(planta_trfacu_bp)
     app.register_blueprint(documentacion_bp)
     app.register_blueprint(devoluciones_bp)
+    app.register_blueprint(devoluciones_fijas_bp)
     app.register_blueprint(pases_bp)  # Registra el blueprint de pases
     app.register_blueprint(monitoreo_tera_bp)  # Registra el blueprint de monitoreo Teradata
     app.register_blueprint(monitor_agentes_bp) 
